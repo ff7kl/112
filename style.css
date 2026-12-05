@@ -151,3 +151,8 @@
 /* The outer rings follow the rounded outline on all four sides. */
 :root{--orange-ink-rim:0 0 .65px 1px #a34730,0 0 .7px 2px #ff852d}
 #case-next,#guide-back{background:#ffad5c;box-shadow:var(--orange-ink-rim)}
+#lecture-line[data-side]{max-inline-size:none;max-width:none;transform:none;text-align:left;padding:10px 12px;font-size:clamp(13px,1.4vw,20px)}
+#lecture-line[data-side=left]{transform:translateX(-100%)}
+#lecture-line[data-side]::before{top:var(--tail-y,50%);width:12px;height:12px;transform:translateY(-50%) rotate(45deg);border:0}
+#lecture-line[data-side=left]::before{left:auto;right:-8px;border-top:2px solid #30252b;border-right:2px solid #30252b}
+#lecture-line[data-side=right]::before{left:-8px;border-bottom:2px solid #30252b;border-left:2px solid #30252b}
