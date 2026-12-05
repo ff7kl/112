@@ -195,3 +195,6 @@
 @media(prefers-reduced-motion:reduce){
  #case-world.photo-advancing .phone,#case-world.photo-advancing .landing,#case-world.photo-advancing > .parcel,#case-world.photo-advancing .case-person{transition-duration:.18s}
 }
+
+#guide-question{position:absolute;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:#ff842e;color:#171315}
+#guide-question > div{grid-area:1/1;margin:0;font-size:min(17vw,21dvh);font-weight:900;line-height:1.2;white-space:nowrap}

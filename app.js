@@ -77,7 +77,7 @@ let warningTimer;
 lectureWarning.addEventListener('animationend', event => {
  if (event.target === lectureWarning) {
   lectureWarning.hidden = true;
-  if (state === 'guide-intro') openGuideBoard();
+  if (state === 'guide-intro') playGuideQuestion();
  }
 });
 let caseJourney = 0;
@@ -280,6 +280,43 @@ guideBack.addEventListener('click', () => {
   draw();
  });
 });
+
+
+function playGuideQuestion() {
+ const card = $('#guide-question');
+ const words = card.firstElementChild;
+ const pieces = [];
+ if (!reduced) {
+  for (let i = 0; i < 21; i++) {
+   const piece = words.cloneNode(true);
+   const row = Math.floor(i / 7);
+   const col = i % 7;
+   piece.style.clipPath = 'inset(' + [row*100/3,(6-col)*100/7,(2-row)*100/3,col*100/7].map(n=>n+'%').join(' ') + ')';
+   piece.style.opacity = '0';
+   card.append(piece);
+   pieces.push({piece,row,col});
+  }
+ }
+ card.hidden = false;
+ state = 'guide-question';
+ setTimeout(() => {
+  openGuideBoard();
+  guideBoard.inert = true;
+  const duration = reduced ? 180 : 680;
+  card.animate(reduced ? [{opacity:1},{opacity:0}] : [{backgroundColor:'#ff842e'},{backgroundColor:'#ff842e',offset:.28},{backgroundColor:'transparent'}],{duration});
+  if (!reduced) {
+   words.hidden = true;
+   for (const {piece,row,col} of pieces) {
+    piece.animate([
+     {opacity:1,transform:'translate(0,0)'},
+     {opacity:1,offset:.60},
+     {opacity:0,transform:'translate('+((col-3)*13)+'vw,'+((row-1)*32 + (col%2)*12 - 6)+'vh) rotate('+((col-3)*14+(row-1)*17)+'deg)'}
+    ],{duration,easing:'ease-out',fill:'both'});
+   }
+  }
+  setTimeout(() => { card.hidden = true; guideBoard.inert = false; },duration-10);
+ },reduced ? 850 : 1000);
+}
 
 function openGuideBoard() {
  lectureLine.textContent = guideIntro;
