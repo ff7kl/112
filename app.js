@@ -43,7 +43,7 @@ box(14,7,.2,C.cream,0,3.4,-11.2);box(.2,7,12,C.cream,-6.4,3.4,-5.5);box(.2,7,12,
 for(let z=-10;z<1;z+=2.8){box(13,.2,.2,C.orange,0,6.5,z);for(const x of [-3.2,3.2]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.035,24),material('#fff6b4'));l.position.set(x,6.66,z+.8);root.add(l)}}
 box(12,1.25,.12,C.orange,0,.62,-11.02);for(let x=-5.8;x<6;x+=.5)box(.015,1.12,.04,'#aa572a',x,.62,-10.94);
 box(8.8,.42,3,C.orange,.2,.2,-9.6);box(8.8,.08,3,C.gold,.2,.45,-9.6);box(9,.18,.5,C.orange,.2,.08,-7.8);
-box(6.18,3.4,.15,C.ink,.25,4.1,-10.98);box(5.98,3.2,.08,C.gold,.25,4.1,-10.86);box(5.78,3.02,.07,C.blue,.25,4.1,-10.78);
+const lectureScreen = [box(6.18,3.4,.15,C.ink,.25,4.1,-10.98), box(5.98,3.2,.08,C.gold,.25,4.1,-10.86), box(5.78,3.02,.07,C.blue,.25,4.1,-10.78)];
 for (let row = 0; row < 3; row++) {
  for (const [seat, x] of [-2.06, -1, 1, 2.06].entries()) {
   const z = -3.35 - row * 1.2;
@@ -75,7 +75,10 @@ const lectureLine = $('#lecture-line');
 const lectureWarning = $('#lecture-warning');
 let warningTimer;
 lectureWarning.addEventListener('animationend', event => {
- if (event.target === lectureWarning) lectureWarning.hidden = true;
+ if (event.target === lectureWarning) {
+  lectureWarning.hidden = true;
+  if (state === 'guide-intro') openGuideBoard();
+ }
 });
 let caseJourney = 0;
 let caseDirection = 'in';
@@ -174,9 +177,163 @@ const portraits = Object.fromEntries(caseSteps.map(([, , step]) => [step, casePo
 const person = $('.case-person');
 person.style.backgroundImage = portraits.photo;
 
+
+const guideBoard = $('#guide-board');
+const guideItems = $('#guide-items');
+const guidePortal = $('#guide-portal');
+const guideWorld = $('#guide-world');
+const guideArt = $('#guide-art');
+const guideCopy = $('#guide-copy');
+const guideBack = $('#guide-back');
+const guideIntro = '一张快递照片可能露出收件信息。平时填表、装 App、发照片，也都有可以保护信息的地方。';
+let guideMode = false;
+let guideItem = null;
+const guideTopics = [
+ ['form','▤','报名表','填写前看用途','先确认谁在收集、用来做什么。只填报名所需的信息，来历不明的表单先别上传证件。',[['校园活动报名','主办方：校园活动组','用途：活动报名'],['证件','核实来历再上传']]],
+ ['permission','▣','手机权限弹窗','权限按需开','先看看权限和当前功能有没有关系。领券却要访问通讯录，可以点「不允许」。用不到的权限，可以到手机设置里关闭。',[['领取优惠券','查看活动'],['访问通讯录？','不允许']]],
+ ['photo','▰','快递盒和照片','发图前检查','发图前检查面单、票据、证件、二维码和位置。照片里有别人的信息，也记得遮住。',[['发布预览','姓名','手机号','地址']]],
+ ['call','☎','来电手机','通过官方渠道核实','对方能报出个人信息，也可能是冒充客服。遇到退款、赔付等通知，自己打开官方 App 核实。密码和验证码别发给别人。',[['陌生来电','自称快递客服'],['官方 App','退款与售后 · 查看进度']]],
+ ['device','∩','旧手机和锁','管好账号与设备','重要账号使用不同密码，有条件就开启两步验证。转让旧手机前，先备份、退出账号，再清除设备数据。',[['账号安全','不同密码','两步验证'],['转让旧手机','备份 → 退出账号','清除设备数据']]],
+ ['help','⚙','设置和求助','发现异常及时处理','发现信息被滥用，保留截图和记录，联系平台核查。可按情况撤回同意，或依法申请查阅、更正、删除个人信息。发现异常扣款，及时联系银行或支付平台。',[['保存截图','时间 · 对话 · 交易记录'],['平台客服 / 隐私设置','联系平台核查','撤回同意 · 管理个人信息']]]
+];
+
+function makeGuideIcon(kind, symbol) {
+ const icon = document.createElement('span');
+ icon.className = 'guide-icon';
+ icon.dataset.kind = kind;
+ icon.setAttribute('aria-hidden', 'true');
+ icon.textContent = symbol;
+ if (kind === 'photo') {
+  icon.textContent = '';
+  const existingParcel = $('.parcel').cloneNode(true);
+  icon.append(existingParcel);
+ }
+ return icon;
+}
+
+for (const topic of guideTopics) {
+ const [kind,symbol,object,label,copy,props] = topic;
+ const button = document.createElement('button');
+ button.className = 'guide-item';
+ button.type = 'button';
+ button.setAttribute('aria-label', object + '，' + label);
+ button.setAttribute('aria-pressed', 'false');
+ const icon = makeGuideIcon(kind, symbol);
+ const name = document.createElement('span');
+ name.textContent = label;
+ button.append(icon, name);
+ guideItems.append(button);
+
+ // Prepare both versions of each object before the first click.
+ const artwork = document.createElement('div');
+ artwork.className = 'guide-illustration';
+ artwork.dataset.kind = kind;
+ const cards = props.map(([heading,...lines]) => {
+  const card = document.createElement('div');
+  card.className = 'guide-prop';
+  card.textContent = heading;
+  for (const line of lines) {
+   const row = document.createElement('span');
+   row.textContent = line;
+   if (kind === 'photo') row.className = 'redacted';
+   card.append(row);
+  }
+  return card;
+ });
+ if (cards.length === 2) artwork.append(cards[0],makeGuideIcon(kind,symbol),cards[1]);
+ else artwork.append(makeGuideIcon(kind,symbol),cards[0]);
+
+ button.addEventListener('click', () => {
+  if (state !== 'guide-board') return;
+  clearTimeout(warningTimer);
+  lectureLine.hidden = true;
+  guideItem = {button,icon};
+  button.setAttribute('aria-pressed','true');
+  guideArt.replaceChildren(artwork);
+  guideWorld.dataset.kind = kind;
+  guideCopy.querySelector('h2').textContent = object + '｜' + label;
+  guideCopy.querySelector('p').textContent = copy;
+  guideBoard.inert = true;
+  guideCopy.hidden = true;
+  guidePortal.hidden = false;
+  state = 'guide-entering';
+  draw();
+  playCaseMotion(0,1,reduced ? 350 : 2750,() => {
+   state = 'guide-detail';
+   guideCopy.hidden = false;
+   guideBack.focus({preventScroll:true});
+  });
+ });
+}
+
+guideBack.addEventListener('click', () => {
+ if (state !== 'guide-detail') return;
+ state = 'guide-returning';
+ guideCopy.hidden = true;
+ playCaseMotion(1,0,reduced ? 350 : 2300,() => {
+  guidePortal.hidden = true;
+  guideBoard.inert = false;
+  guideItem.button.setAttribute('aria-pressed','false');
+  guideItem.button.focus({preventScroll:true});
+  guideItem = null;
+  state = 'guide-board';
+  draw();
+ });
+});
+
+function openGuideBoard() {
+ lectureLine.textContent = guideIntro;
+ lectureLine.hidden = false;
+ guideMode = true;
+ for (const screenPart of lectureScreen) screenPart.position.y += .82;
+ lectureLine.classList.add('guide-intro-line');
+ guideBoard.hidden = false;
+ state = 'guide-board';
+ draw();
+ warningTimer = setTimeout(() => { lectureLine.hidden = true; }, 6200);
+}
+
+function updateGuideProjection(corners) {
+ if (!guideMode) return;
+ const [first,,last] = corners;
+ const width = last.x-first.x;
+ const height = Math.max(last.y-first.y, mobile ? 182 : 0);
+ const topEdge = (first.y+last.y-height)/2;
+ Object.assign(guideBoard.style,{
+  left:first.x+'px',top:topEdge+'px',width:width+'px',height:height+'px'
+ });
+ guideBoard.style.opacity = String(1-smooth((caseJourney-.24)/.4));
+ if (!guideItem || guidePortal.hidden) return;
+ const icon = guideItem.icon.getBoundingClientRect();
+ const x = icon.left+icon.width/2;
+ const y = icon.top+icon.height/2;
+ const reveal = smooth(caseJourney/.84);
+ const screenFill = smooth(caseJourney/.72);
+ const crossScreen = smooth((caseJourney-.62)/.29);
+ const left = THREE.MathUtils.lerp(THREE.MathUtils.lerp(x-icon.width/2,first.x,screenFill),0,crossScreen);
+ const right = THREE.MathUtils.lerp(THREE.MathUtils.lerp(x+icon.width/2,last.x,screenFill),W,crossScreen);
+ const top = THREE.MathUtils.lerp(THREE.MathUtils.lerp(y-icon.height/2,first.y,screenFill),0,crossScreen);
+ const bottom = THREE.MathUtils.lerp(THREE.MathUtils.lerp(y+icon.height/2,last.y,screenFill),H,crossScreen);
+ guidePortal.style.clipPath = 'inset('+[Math.max(0,top),Math.max(0,W-right),Math.max(0,H-bottom),Math.max(0,left)].map(n=>n+'px').join(' ')+')';
+ guidePortal.style.opacity = String(smooth((caseJourney-.05)/.29));
+ const hero = guideArt.querySelector('.guide-icon');
+ const artRect = hero.getBoundingClientRect();
+ const worldRect = guideWorld.getBoundingClientRect();
+ const heroX = (artRect.x+artRect.width/2-worldRect.x)*W/worldRect.width;
+ const heroY = (artRect.y+artRect.height/2-worldRect.y)*H/worldRect.height;
+ const scale = Math.max(THREE.MathUtils.lerp(icon.width/hero.offsetWidth,1,reveal),(Math.min(W,right)-Math.max(0,left))/W,(Math.min(H,bottom)-Math.max(0,top))/H);
+ const offsetX = THREE.MathUtils.clamp(THREE.MathUtils.lerp(x-heroX*scale,0,reveal),Math.min(W,right)-W*scale,Math.max(0,left));
+ const offsetY = THREE.MathUtils.clamp(THREE.MathUtils.lerp(y-heroY*scale,0,reveal),Math.min(H,bottom)-H*scale,Math.max(0,top));
+ guideWorld.style.transform = 'translate('+offsetX+'px,'+offsetY+'px) scale('+scale+')';
+ guideWorld.style.setProperty('--guide-far', (1-reveal)*12+'px');
+ guideWorld.style.setProperty('--guide-mid', (1-reveal)*38+'px');
+ guideWorld.style.setProperty('--guide-near', (1-reveal)*64+'px');
+}
+
+
 function updateCaseProjection() {
  const corners = [[-2.62,5.61], [3.12,5.61], [3.12,2.59], [-2.62,2.59]]
-  .map(([x,y]) => screen(new THREE.Vector3(x,y,-10.73)));
+  .map(([x,y]) => screen(new THREE.Vector3(x,y+(guideMode ? .82 : 0),-10.73)));
  const first = corners[0];
  const last = corners[2];
  const width = last.x - first.x;
@@ -186,6 +343,8 @@ function updateCaseProjection() {
  caseEntry.style.width = width + 'px';
  caseEntry.style.height = height + 'px';
  title.style.opacity = String(smooth((progress - .24) / .13) * (1 - smooth(caseJourney / .44)));
+ updateGuideProjection(corners);
+ if (guideMode) title.style.opacity = 0;
  if (casePortal.hidden) return;
 
  const fill = smooth((caseJourney - .73) / .25);
@@ -278,13 +437,13 @@ caseNext.addEventListener('click', () => {
  setTimeout(() => playCaseMotion(1, 0, reduced ? 350 : 3300, () => {
   caseWorld.classList.remove('returning');
   casePortal.hidden = true;
-  caseEntry.hidden = false;
+  caseEntry.hidden = true;
   lectureLine.hidden = false;
   warningTimer = setTimeout(() => {
    lectureLine.hidden = true;
    lectureWarning.hidden = false;
   }, 2900);
-  state = 'hall';
+  state = 'guide-intro';
   caseBusy = false;
 
  }), reduced ? 100 : 380);
@@ -307,8 +466,18 @@ function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = 
  if (caseJourney > 0) {
   const side = Math.sin(Math.PI * caseJourney) * (mobile ? .64 : 1.2);
   camera.position.x = .25 - side;
-  camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8, 4.12, smooth(caseJourney / .58));
+  camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8, guideItem ? 4.94 : 4.12, smooth(caseJourney / .58));
   camera.position.z = THREE.MathUtils.lerp(endZ, -9.94, caseJourney);
+  if (guideItem) {
+   const buttons = [...guideItems.children];
+   const index = buttons.indexOf(guideItem.button);
+   const columns = mobile ? 2 : 3;
+   const centerOffset = (index % columns + .5) / columns - .5;
+   const rowOffset = (Math.floor(index / columns) + .5) / (6 / columns) - .5;
+   const aim = Math.sin(Math.PI * caseJourney);
+   camera.position.x += centerOffset * (mobile ? 1.5 : 2.6) * aim;
+   camera.position.y -= rowOffset * .65 * aim;
+  }
   camera.lookAt(.25 - side * .16, camera.position.y, focusZ);
  }
  camera.updateProjectionMatrix();
@@ -317,7 +486,7 @@ function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = 
  updateCaseProjection();
  const speechAnchor = screen(new THREE.Vector3(police.position.x, .58, police.position.z));
  lectureLine.style.left = speechAnchor.x + 'px';
- lectureLine.style.top = Math.min(H - 100, speechAnchor.y + 12) + 'px';
+ lectureLine.style.top = Math.min(H - (lectureLine.offsetHeight || 80) - 12, speechAnchor.y + 12) + 'px';
  const k=screen(door.localToWorld(new THREE.Vector3(-2.1,1.75,.3)));hit.style.left=k.x+'px';hit.style.top=k.y+'px';
  const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
 }
