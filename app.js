@@ -65,6 +65,160 @@ const knob=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,24),material(C.
 let state='black',started=0,progress=0,opens=0,raf=0,W=0,H=0,mobile=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth=t=>{t=THREE.MathUtils.clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
 function project(v){return v.clone().project(camera)}function screen(v){const p=project(v);return {x:(p.x+1)*W/2,y:(1-p.y)*H/2,z:p.z}}
+
+const caseEntry = $('#case-entry');
+const casePortal = $('#case-portal');
+const caseWorld = $('#case-world');
+const caseCaption = $('#case-caption');
+const caseNext = $('#case-next');
+const lectureLine = $('#lecture-line');
+let caseJourney = 0;
+let caseDirection = 'in';
+let caseStep = 0;
+let caseBusy = false;
+const caseSteps = [
+ ['照片公开', '小林发了一张快递照片，忘了遮住面单。', 'photo'],
+ ['冒牌客服', '对方知道收件信息，小林以为真是快递客服。', 'call'],
+ ['异常扣款', '照片里的信息让来电显得可信。小林随后在假页面填写信息，发现账户出现了自己未授权的扣款。', 'charge']
+];
+
+function casePortrait(alarmed) {
+ const portrait = art(310, 440, g => {
+  shape(g,'M104 310 L211 310 L216 412 L169 413 L157 354 L144 413 L97 413 Z','#384361');
+  shape(g,'M96 409 L147 409 L144 431 L86 431 Q85 415 96 409 M168 409 L217 409 Q227 420 221 431 L165 431 Z','#30252b');
+  shape(g,'M111 202 Q159 192 201 203 Q228 219 234 254 L224 320 Q161 336 89 319 L84 261 Q83 226 111 202 Z','#a2cf63');
+  shape(g,'M113 207 L157 236 L201 207 L194 234 L157 249 L120 235 Z','#fff2cf');
+  ellipse(g,157,143,72,70,'#ffd6b4');ellipse(g,85,155,14,19,'#ffd6b4');ellipse(g,229,155,14,19,'#ffd6b4');
+  shape(g,'M86 156 Q62 128 82 94 Q71 83 105 69 Q118 44 142 56 Q168 37 183 57 Q218 54 225 80 Q253 94 231 152 L215 142 Q200 138 187 107 Q178 130 157 133 L159 107 Q134 134 110 128 L96 157 Z','#5e403b');
+  ellipse(g,132,149,6,9,C.ink,false);ellipse(g,185,149,6,9,C.ink,false);
+  ellipse(g,110,172,14,8,'#f49799',false);ellipse(g,204,172,14,8,'#f49799',false);
+  if(alarmed){
+   ellipse(g,159,177,9,12,'#9c4844');
+   shape(g,'M122 131 L139 124 M178 124 L195 130',C.ink);
+   shape(g,'M231 100 Q255 51 260 94 Q258 120 244 117 Z','#a9daf2');
+   shape(g,'M93 274 Q101 242 110 224 L127 238 L119 276 Q108 294 93 274 M221 273 Q214 238 203 224 L187 238 L198 276 Q207 294 221 273','#ffd6b4');
+  }else{
+   g.beginPath();g.moveTo(150,173);g.quadraticCurveTo(158,183,169,173);g.stroke();
+   shape(g,'M89 265 Q101 242 126 253 L161 265 L158 288 Q114 292 94 279 Z','#ffd6b4');
+  }
+ });
+ return 'url(' + portrait.image.toDataURL() + ')';
+}
+const portraits = [casePortrait(false), casePortrait(true)];
+const person = $('.case-person');
+person.style.backgroundImage = portraits[0];
+
+function updateCaseProjection() {
+ const corners = [[-2.62,5.61], [3.12,5.61], [3.12,2.59], [-2.62,2.59]]
+  .map(([x,y]) => screen(new THREE.Vector3(x,y,-10.73)));
+ const first = corners[0];
+ const last = corners[2];
+ const width = last.x - first.x;
+ const height = last.y - first.y;
+ caseEntry.style.left = first.x + 'px';
+ caseEntry.style.top = first.y + 'px';
+ caseEntry.style.width = width + 'px';
+ caseEntry.style.height = height + 'px';
+ title.style.opacity = String(smooth((progress - .24) / .13) * (1 - smooth(caseJourney / .44)));
+ if (casePortal.hidden) return;
+
+ const fill = smooth((caseJourney - .73) / .25);
+ const left = THREE.MathUtils.lerp(first.x, 0, fill);
+ const top = THREE.MathUtils.lerp(first.y, 0, fill);
+ const right = THREE.MathUtils.lerp(last.x, W, fill);
+ const bottom = THREE.MathUtils.lerp(last.y, H, fill);
+ const viewportCorners = [[0,0], [W,0], [W,H], [0,H]];
+ casePortal.style.clipPath = 'polygon(' + corners.map((point,i) => {
+  const [x,y] = viewportCorners[i];
+  return THREE.MathUtils.lerp(point.x,x,fill) + 'px ' + THREE.MathUtils.lerp(point.y,y,fill) + 'px';
+ }).join(', ') + ')';
+ const scale = Math.max((right-left)/W, (bottom-top)/H);
+ const x = (left+right-W*scale)/2;
+ const y = (top+bottom-H*scale)/2;
+ caseWorld.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+ const opening = smooth((caseJourney - .24) / .27);
+ casePortal.style.opacity = String(opening);
+ caseWorld.style.setProperty('--near-x', (1-caseJourney)*(mobile?32:84) + 'px');
+ caseWorld.style.setProperty('--mid-x', (1-caseJourney)*(mobile?13:48) + 'px');
+ caseWorld.style.setProperty('--far-x', (1-caseJourney)*6 + 'px');
+ caseWorld.style.setProperty('--phone-reveal', caseDirection === 'in' ? smooth((caseJourney-.66)/.3) : 1);
+ caseWorld.style.setProperty('--return-blue', caseDirection === 'out' ? smooth((1-caseJourney)/.2) : 0);
+}
+
+function playCaseMotion(from, to, duration, done) {
+ const begin = performance.now();
+ function frame(now) {
+  const t = Math.min(1, (now-begin)/duration);
+  caseJourney = THREE.MathUtils.lerp(from, to, smooth(t));
+  draw();
+  if (t < 1) requestAnimationFrame(frame);
+  else done();
+ }
+ requestAnimationFrame(frame);
+}
+
+function showCaseStep() {
+ const [chapter, subtitle, step] = caseSteps[caseStep];
+ caseWorld.dataset.step = step;
+ person.style.backgroundImage = portraits[Number(step === 'charge')];
+ for (const page of caseWorld.querySelectorAll('.phone-page')) {
+  page.setAttribute('aria-hidden', String(!page.classList.contains(step+'-page')));
+ }
+ $('#case-chapter').textContent = chapter;
+ $('#case-subtitle').textContent = subtitle;
+ caseNext.textContent = caseStep === 2 ? '回到讲座' : '继续';
+}
+
+caseEntry.addEventListener('click', () => {
+ if (state !== 'hall' || caseBusy) return;
+ state = 'case-entering';
+ caseBusy = true;
+ caseDirection = 'in';
+ caseStep = 0;
+ showCaseStep();
+ caseEntry.hidden = true;
+ lectureLine.hidden = true;
+ casePortal.hidden = false;
+ draw();
+ playCaseMotion(0, 1, reduced ? 350 : 3650, () => {
+  state = 'case';
+  caseBusy = false;
+  caseCaption.hidden = false;
+  caseNext.disabled = false;
+  caseNext.focus({preventScroll:true});
+ });
+});
+
+caseNext.addEventListener('click', () => {
+ if (state !== 'case' || caseBusy) return;
+ caseBusy = true;
+ caseNext.disabled = true;
+ if (caseStep < 2) {
+  caseStep++;
+  showCaseStep();
+  setTimeout(() => {
+   caseBusy = false;
+   caseNext.disabled = false;
+   caseNext.focus({preventScroll:true});
+  }, reduced ? 240 : 780);
+  return;
+ }
+ state = 'case-returning';
+ caseDirection = 'out';
+ caseCaption.hidden = true;
+ caseWorld.classList.add('returning');
+ setTimeout(() => playCaseMotion(1, 0, reduced ? 350 : 3300, () => {
+  caseWorld.classList.remove('returning');
+  casePortal.hidden = true;
+  caseEntry.hidden = false;
+  lectureLine.hidden = false;
+  state = 'hall';
+  caseBusy = false;
+  caseEntry.focus({preventScroll:true});
+ }), reduced ? 100 : 380);
+});
+
+
 function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = -1.9 * smooth(p / .25);
  const startZ = mobile ? 34 : 37;
  const endZ = mobile ? -1.48 : -1.15;
@@ -78,14 +232,22 @@ function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = 
  const finalHeight = mobile ? Math.max(12.5, 6.85 / camera.aspect) : 8.35;
  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(THREE.MathUtils.lerp(initialHeight, finalHeight, travel) / (2 * distance)));
  camera.lookAt(endX - lateralMove * (1 - travel), camera.position.y, focusZ);
+ if (caseJourney > 0) {
+  const side = Math.sin(Math.PI * caseJourney) * (mobile ? .64 : 1.2);
+  camera.position.x = .25 - side;
+  camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8, 4.12, smooth(caseJourney / .58));
+  camera.position.z = THREE.MathUtils.lerp(endZ, -9.94, caseJourney);
+  camera.lookAt(.25 - side * .16, camera.position.y, focusZ);
+ }
  camera.updateProjectionMatrix();
  camera.updateMatrixWorld();
  renderer.render(scene, camera);
+ updateCaseProjection();
  const k=screen(door.localToWorld(new THREE.Vector3(-2.1,1.75,.3)));hit.style.left=k.x+'px';hit.style.top=k.y+'px';
- const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';title.style.opacity=String(smooth((p-.24)/.13));const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
+ const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
 }
 function resize(){W=innerWidth;H=$('#frame').clientHeight;mobile=W/H<.85;renderer.setSize(W,H,false);draw();}addEventListener('resize',resize);resize();
 entry.addEventListener('click',()=>{if(state!=='black')return;state='revealing';entry.classList.add('gone');setTimeout(()=>{entry.hidden=true;state='door';hit.disabled=false;hint.textContent='轻点金色门把手';hint.classList.add('visible');hit.focus({preventScroll:true});},reduced?220:820)});
-hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
+hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';caseEntry.hidden=false;title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;});
-window.READY=true;window.h5Debug=()=>({state,opens,progress,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
+window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
