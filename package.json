@@ -1,0 +1,7 @@
+{
+  "name": "personal-information-protection-h5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "个人信息保护交互 H5 开场",
+  "scripts": { "start": "node server.cjs" }
+}

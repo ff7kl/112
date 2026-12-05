@@ -1,0 +1,217 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "interaction": "Chromium touch emulation",
+    "handle": {
+      "x": 72.8125,
+      "y": 434.71875,
+      "width": 76,
+      "height": 76,
+      "top": 434.71875,
+      "right": 148.8125,
+      "bottom": 510.71875,
+      "left": 72.8125
+    },
+    "final": {
+      "state": "hall",
+      "opens": 1,
+      "progress": 1,
+      "mobile": true,
+      "handle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "title": {
+        "x": 39.953125,
+        "y": 279.671875,
+        "width": 309.8125,
+        "height": 61.75,
+        "top": 279.671875,
+        "right": 349.765625,
+        "bottom": 341.421875,
+        "left": 39.953125
+      },
+      "police": {
+        "x": 214.42583660358528,
+        "y": 490.4988514781764,
+        "z": 0.9856927707458359
+      },
+      "camera": [
+        0.52,
+        2.9,
+        -0.9000000000000004
+      ],
+      "drawCalls": 147
+    },
+    "errors": []
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "interaction": "Chromium touch emulation",
+    "handle": {
+      "x": 62.203125,
+      "y": 410.0625,
+      "width": 76,
+      "height": 76,
+      "top": 410.0625,
+      "right": 138.203125,
+      "bottom": 486.0625,
+      "left": 62.203125
+    },
+    "final": {
+      "state": "hall",
+      "opens": 1,
+      "progress": 1,
+      "mobile": true,
+      "handle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "title": {
+        "x": 33.0390625,
+        "y": 265.0703125,
+        "width": 293.640625,
+        "height": 58.546875,
+        "top": 265.0703125,
+        "right": 326.6796875,
+        "bottom": 323.6171875,
+        "left": 33.0390625
+      },
+      "police": {
+        "x": 198.4131152640619,
+        "y": 464.9278213063283,
+        "z": 0.9856927707458359
+      },
+      "camera": [
+        0.52,
+        2.9,
+        -0.9000000000000004
+      ],
+      "drawCalls": 144
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "interaction": "Chromium mouse",
+    "handle": {
+      "x": 565.84375,
+      "y": 481.984375,
+      "width": 76,
+      "height": 76,
+      "top": 481.984375,
+      "right": 641.84375,
+      "bottom": 557.984375,
+      "left": 565.84375
+    },
+    "final": {
+      "state": "hall",
+      "opens": 1,
+      "progress": 1,
+      "mobile": false,
+      "handle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "title": {
+        "x": 451.890625,
+        "y": 190.75,
+        "width": 538.09375,
+        "height": 107.28125,
+        "top": 190.75,
+        "right": 989.984375,
+        "bottom": 298.03125,
+        "left": 451.890625
+      },
+      "police": {
+        "x": 788.3125224765686,
+        "y": 554.08166291189,
+        "z": 0.9865958998870833
+      },
+      "camera": [
+        -0.85,
+        2.8,
+        -0.5000000000000018
+      ],
+      "drawCalls": 192
+    },
+    "errors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "interaction": "Chromium mouse",
+    "handle": {
+      "x": 782.609375,
+      "y": 585.984375,
+      "width": 76,
+      "height": 76,
+      "top": 585.984375,
+      "right": 858.609375,
+      "bottom": 661.984375,
+      "left": 782.609375
+    },
+    "final": {
+      "state": "hall",
+      "opens": 1,
+      "progress": 1,
+      "mobile": false,
+      "handle": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "title": {
+        "x": 638.28125,
+        "y": 228.90625,
+        "width": 645.6875,
+        "height": 128.71875,
+        "top": 228.90625,
+        "right": 1283.96875,
+        "bottom": 357.625,
+        "left": 638.28125
+      },
+      "police": {
+        "x": 1041.9750269718822,
+        "y": 664.897995494268,
+        "z": 0.9865958998870833
+      },
+      "camera": [
+        -0.85,
+        2.8,
+        -0.5000000000000018
+      ],
+      "drawCalls": 194
+    },
+    "errors": []
+  },
+  {
+    "resize": "door and in-motion and final passed"
+  }
+]
