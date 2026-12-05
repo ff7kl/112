@@ -77,3 +77,14 @@
 #case-entry span{top:64%}
 #case-world.returning::after{content:"";position:absolute;z-index:3;inset:0;background:#1245ef;opacity:var(--return-blue,0)}
 #case-world.returning .phone{left:50%;top:50%;width:100%;height:100%;border-radius:0;transform:translate(-50%,-50%);transition:width .52s ease,height .52s ease,top .52s ease,left .52s ease,border-radius .52s ease,transform .52s ease}
+
+#case-entry:focus-visible{outline:none}
+#case-entry:focus-visible span{outline:3px solid #ffd34c;outline-offset:3px}
+#lecture-line{bottom:auto;max-width:350px;width:max-content;font-size:clamp(15px,1.5vw,21px);max-inline-size:min(82vw,350px);line-height:1.45}
+#lecture-line::before{content:"";position:absolute;left:calc(50% - 10px);top:-11px;width:18px;height:18px;background:#fff5df;border-top:2px solid #30252b;border-left:2px solid #30252b;transform:rotate(45deg)}
+#lecture-warning{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;pointer-events:none;background:#142c88e8;color:#fff5df;animation:warning-veil 2.35s ease both}
+#lecture-warning div{font-size:min(13vw,17vh);line-height:1.05;font-weight:900;white-space:nowrap;text-shadow:.045em .055em #222451;animation:warning-grow 2.35s ease both}
+#lecture-warning strong{display:block;font-size:min(27vw,27vh);color:#ffd34c;margin-bottom:.09em}
+@keyframes warning-grow{0%{opacity:0;transform:scale(.82)}22%{opacity:1;transform:scale(1)}65%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.19)}}
+@keyframes warning-veil{0%,100%{opacity:0}22%,63%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#lecture-warning div{animation:none}}

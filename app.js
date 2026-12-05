@@ -72,6 +72,11 @@ const caseWorld = $('#case-world');
 const caseCaption = $('#case-caption');
 const caseNext = $('#case-next');
 const lectureLine = $('#lecture-line');
+const lectureWarning = $('#lecture-warning');
+let warningTimer;
+lectureWarning.addEventListener('animationend', event => {
+ if (event.target === lectureWarning) lectureWarning.hidden = true;
+});
 let caseJourney = 0;
 let caseDirection = 'in';
 let caseStep = 0;
@@ -238,6 +243,8 @@ caseEntry.addEventListener('click', () => {
  caseStep = 0;
  showCaseStep();
  caseEntry.hidden = true;
+ clearTimeout(warningTimer);
+ lectureWarning.hidden = true;
  lectureLine.hidden = true;
  casePortal.hidden = false;
  draw();
@@ -273,9 +280,13 @@ caseNext.addEventListener('click', () => {
   casePortal.hidden = true;
   caseEntry.hidden = false;
   lectureLine.hidden = false;
+  warningTimer = setTimeout(() => {
+   lectureLine.hidden = true;
+   lectureWarning.hidden = false;
+  }, 2900);
   state = 'hall';
   caseBusy = false;
-  caseEntry.focus({preventScroll:true});
+
  }), reduced ? 100 : 380);
 });
 
@@ -304,6 +315,9 @@ function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = 
  camera.updateMatrixWorld();
  renderer.render(scene, camera);
  updateCaseProjection();
+ const speechAnchor = screen(new THREE.Vector3(police.position.x, .58, police.position.z));
+ lectureLine.style.left = speechAnchor.x + 'px';
+ lectureLine.style.top = Math.min(H - 100, speechAnchor.y + 12) + 'px';
  const k=screen(door.localToWorld(new THREE.Vector3(-2.1,1.75,.3)));hit.style.left=k.x+'px';hit.style.top=k.y+'px';
  const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
 }
