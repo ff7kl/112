@@ -157,14 +157,14 @@
 #lecture-line[data-side=left]::before{left:auto;right:-8px;border-top:2px solid #30252b;border-right:2px solid #30252b}
 #lecture-line[data-side=right]::before{left:-8px;border-bottom:2px solid #30252b;border-left:2px solid #30252b}
 @media(max-aspect-ratio:17/20){
- #case-world[data-step=photo] .landing{
+ #case-world .landing{
   background:linear-gradient(#fff1d2 0 43%,#ee6a36 43% 44.5%,#cf6039 44.5% 47%,#b6a6bc 47%);
  }
- #case-world[data-step=photo] .landing::after{top:47%}
- #case-world[data-step=photo] .home-door{left:3.5%;top:10%;bottom:auto;width:47%;height:37%}
- #case-world[data-step=photo] .mat{left:4%;top:47%;width:36%;height:7%}
- #case-world[data-step=photo] > .parcel{left:10%;top:31%;width:46vw}
- #case-world[data-step=photo] .case-person{
+ #case-world .landing::after{top:47%}
+ #case-world .home-door{left:3.5%;top:10%;bottom:auto;width:47%;height:37%}
+ #case-world .mat{left:4%;top:47%;width:36%;height:7%}
+ #case-world > .parcel{left:10%;top:31%;width:46vw}
+ #case-world .case-person{
   top:10%;bottom:auto;left:50%;width:min(51vw,37dvh);
  }
  #case-world[data-step=photo] .phone{
@@ -177,20 +177,33 @@
  #case-caption[data-step=photo]{bottom:calc(12px + env(safe-area-inset-bottom));justify-content:space-between}
  #case-caption[data-step=photo] #case-chapter{display:none}
  #case-caption[data-step=photo] #case-subtitle{margin:0}
- #case-world.photo-advancing .phone{left:46%;top:44.5%;width:min(64vw,270px);height:min(58%,465px);transform:translate(-50%,-50%) scale(1.08)}
- #case-world.photo-advancing .landing{transition:scale .7s ease,translate .7s ease;scale:1.15;translate:3% 6%}
- #case-world.photo-advancing > .parcel{transition:translate .7s ease;translate:-14% 24%}
- #case-world.photo-advancing .case-person{transition:translate .7s ease;translate:12% -8%}
+ #case-world:is([data-step=call],[data-step=charge]):not(.returning) .phone,
+ #case-world.photo-advancing .phone{
+  left:36.5%;top:64.5%;width:61vw;height:min(42%,400px);min-height:0;
+  transform:translate(-50%,-50%) scale(1.025);
+  transition:left .7s ease,top .7s ease,width .7s ease,height .7s ease,transform .7s ease;
+ }
+ #case-world .call-page{padding:22px 9px 8px;gap:6px}
+ #case-world .call-page .caller-mark{width:32px;height:32px;font-size:18px;color:#c6342f}
+ #case-world .call-page p{font-size:12px}
+ #case-world .copied-fields,#case-world .fake-form{padding:5px 7px;font-size:11.5px}
+ #case-caption{bottom:calc(12px + env(safe-area-inset-bottom));justify-content:space-between}
+
+
+
  #case-world.photo-advancing .photo-page{opacity:0}
  #case-world.photo-advancing .call-page{visibility:visible;opacity:1;transform:none}
 }
 @media(max-height:680px) and (max-aspect-ratio:17/20){
- #case-world[data-step=photo] .home-door{top:7%;height:37%}
- #case-world[data-step=photo] .home-door i{top:53%}
- #case-world[data-step=photo] .case-person{top:3%;width:min(45vw,32dvh)}
- #case-world[data-step=photo] > .parcel{top:27%;width:min(44vw,26dvh)}
+ #case-world .home-door{top:7%;height:37%}
+ #case-world .home-door i{top:53%}
+ #case-world .case-person{top:3%;width:min(45vw,32dvh)}
+ #case-world > .parcel{top:27%;width:min(44vw,26dvh)}
  #case-world[data-step=photo] .phone{top:61%;height:clamp(210px,43%,280px)}
- #case-world.photo-advancing .phone{top:42%;height:62%;min-height:272px}
+ #case-world:is([data-step=call],[data-step=charge]):not(.returning) .phone,
+ #case-world.photo-advancing .phone{top:60%;height:clamp(232px,44%,288px)}
+ #case-world .call-page{gap:4px;padding-top:18px}
+ #case-world .call-page .caller-mark{width:25px;height:25px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){
  #case-world.photo-advancing .phone,#case-world.photo-advancing .landing,#case-world.photo-advancing > .parcel,#case-world.photo-advancing .case-person{transition-duration:.18s}
@@ -198,3 +211,10 @@
 
 #guide-question{position:absolute;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:#ff842e;color:#171315}
 #guide-question > div{grid-area:1/1;margin:0;font-size:min(17vw,21dvh);font-weight:900;line-height:1.2;white-space:nowrap}
+@media(max-aspect-ratio:17/20){
+ #case-world[data-step=charge]:not(.returning) .phone{height:min(39%,375px)}
+}
+@media(max-height:680px) and (max-aspect-ratio:17/20){
+ #case-world:is([data-step=call],[data-step=charge]) .case-person{top:1.5%}
+ #case-world[data-step=charge]:not(.returning) .phone{height:clamp(214px,38%,250px)}
+}
