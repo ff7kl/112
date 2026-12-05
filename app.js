@@ -82,31 +82,92 @@ const caseSteps = [
  ['异常扣款', '照片里的信息让来电显得可信。小林随后在假页面填写信息，发现账户出现了自己未授权的扣款。', 'charge']
 ];
 
-function casePortrait(alarmed) {
- const portrait = art(310, 440, g => {
-  shape(g,'M104 310 L211 310 L216 412 L169 413 L157 354 L144 413 L97 413 Z','#384361');
-  shape(g,'M96 409 L147 409 L144 431 L86 431 Q85 415 96 409 M168 409 L217 409 Q227 420 221 431 L165 431 Z','#30252b');
-  shape(g,'M111 202 Q159 192 201 203 Q228 219 234 254 L224 320 Q161 336 89 319 L84 261 Q83 226 111 202 Z','#a2cf63');
-  shape(g,'M113 207 L157 236 L201 207 L194 234 L157 249 L120 235 Z','#fff2cf');
-  ellipse(g,157,143,72,70,'#ffd6b4');ellipse(g,85,155,14,19,'#ffd6b4');ellipse(g,229,155,14,19,'#ffd6b4');
-  shape(g,'M86 156 Q62 128 82 94 Q71 83 105 69 Q118 44 142 56 Q168 37 183 57 Q218 54 225 80 Q253 94 231 152 L215 142 Q200 138 187 107 Q178 130 157 133 L159 107 Q134 134 110 128 L96 157 Z','#5e403b');
-  ellipse(g,132,149,6,9,C.ink,false);ellipse(g,185,149,6,9,C.ink,false);
-  ellipse(g,110,172,14,8,'#f49799',false);ellipse(g,204,172,14,8,'#f49799',false);
-  if(alarmed){
-   ellipse(g,159,177,9,12,'#9c4844');
-   shape(g,'M122 131 L139 124 M178 124 L195 130',C.ink);
-   shape(g,'M231 100 Q255 51 260 94 Q258 120 244 117 Z','#a9daf2');
-   shape(g,'M93 274 Q101 242 110 224 L127 238 L119 276 Q108 294 93 274 M221 273 Q214 238 203 224 L187 238 L198 276 Q207 294 221 273','#ffd6b4');
-  }else{
-   g.beginPath();g.moveTo(150,173);g.quadraticCurveTo(158,183,169,173);g.stroke();
-   shape(g,'M89 265 Q101 242 126 253 L161 265 L158 288 Q114 292 94 279 Z','#ffd6b4');
+function casePortrait(step) {
+ const alarmed = step === 'charge';
+ const calling = step === 'call';
+ const portrait = art(620, 880, g => {
+  g.scale(2, 2);
+  g.lineWidth = 4.8;
+  function line(path, color = C.ink, width = 2.5) {
+   g.save();
+   g.strokeStyle = color;
+   g.lineWidth = width;
+   g.stroke(new Path2D(path));
+   g.restore();
+  }
+
+  ellipse(g,156,424,77,10,'#52415b30',false);
+  shape(g,'M103 301 Q147 310 210 302 L217 412 L170 417 L157 354 L143 417 L95 413 Z','#3e4c6b');
+  shape(g,'M162 322 L208 314 L214 409 L186 411 L171 362 Z','#303953',false);
+  line('M115 326 L111 365 M105 399 L125 401 M183 400 L204 397','#7186a0');
+  shape(g,'M96 407 Q113 402 143 408 L145 422 Q147 430 139 432 L86 432 Q81 431 84 423 Q87 413 96 407 Z','#342c39');
+  shape(g,'M170 407 Q207 402 217 409 Q228 415 228 425 Q228 432 222 432 L166 432 Q159 432 164 422 Z','#342c39');
+  line('M89 425 L139 425 M168 425 L223 425','#928598');
+  line('M104 414 L119 414 M186 414 L202 412','#e9dbca');
+
+  shape(g,'M145 181 L174 181 L179 204 L191 214 L157 238 L124 217 L142 203 Z','#f7c19e');
+  shape(g,'M139 200 Q119 201 104 209 Q87 222 80 249 L88 317 Q142 335 225 317 L232 254 Q229 222 204 209 L178 200 Q172 215 157 225 Q143 214 139 200 Z','#a8cf68');
+  shape(g,'M192 207 Q217 222 222 249 L215 304 Q188 316 151 318 L161 326 Q200 325 225 317 L232 254 Q229 222 204 209 Z','#79a550',false);
+  shape(g,'M133 204 Q141 214 157 225 Q171 215 181 204 L192 211 Q184 228 157 242 Q133 230 122 212 Z','#fff0ce');
+  line('M100 223 Q109 233 112 246 M208 221 Q201 230 199 245 M98 309 Q152 320 216 309','#547a46');
+  line('M137 293 Q155 300 176 296 M190 296 L201 290','#719a4c');
+  shape(g,'M187 248 Q194 248 197 252 L196 265 Q189 269 181 264 L180 252 Z','#ffdb73');
+
+  ellipse(g,86,151,15,20,'#ffc9a9');
+  ellipse(g,227,151,15,20,'#ffc9a9');
+  line('M81 149 Q86 144 90 151 M223 150 Q229 143 233 151','#b86c59');
+  ellipse(g,157,138,68,68,'#ffd8b8');
+  shape(g,'M97 159 Q113 196 159 199 Q205 193 220 158 Q213 193 185 202 Q136 215 111 193 Z','#f4b490',false);
+  shape(g,'M89 156 Q70 139 76 112 Q69 97 87 83 Q87 71 106 64 Q115 49 139 53 Q156 42 184 52 Q207 51 220 71 Q239 82 237 107 Q243 132 225 153 Q218 138 202 130 Q184 115 181 104 Q176 125 154 128 Q158 117 154 108 Q135 129 111 123 Q103 134 96 154 Z','#634640');
+  shape(g,'M85 106 Q83 87 109 76 Q124 58 147 63 Q169 49 190 62 Q209 65 220 82 Q196 72 182 75 Q155 64 130 83 Q104 83 85 106 Z','#8a6253',false);
+  shape(g,'M108 58 Q107 45 96 39 Q117 39 126 56 M147 57 Q158 38 177 41 Q167 47 166 55','#634640');
+  line('M91 117 Q97 99 113 92 M120 99 Q133 97 143 87 M183 84 Q204 87 217 106','#412e32');
+  line('M123 72 Q132 67 141 68 M195 67 Q207 71 213 78','#ba8267');
+
+  line(alarmed ? 'M120 132 L136 124 M179 124 L195 132' : 'M120 132 Q128 127 136 130 M179 130 Q188 127 196 132','#6e4844',3);
+  ellipse(g,130,148,5.6,alarmed ? 8.2 : 7.8,C.ink,false);
+  ellipse(g,186,148,5.6,alarmed ? 8.2 : 7.8,C.ink,false);
+  ellipse(g,129,145,1.4,1.6,'#fff7df',false);
+  ellipse(g,185,145,1.4,1.6,'#fff7df',false);
+  ellipse(g,108,165,12,6,'#f29693',false);
+  ellipse(g,207,165,12,6,'#f29693',false);
+  line('M103 164 L105 168 M111 163 L113 167 M201 165 L204 168 M209 163 L211 167','#ce7479',1.2);
+  line('M153 161 Q158 158 162 162','#b97861',1.8);
+  if (alarmed) {
+   ellipse(g,159,178,9,10,'#7f4444');
+   ellipse(g,159,182,4.5,2.5,'#f29490',false);
+   shape(g,'M238 123 Q272 98 264 125 Q258 139 245 137 Q237 133 238 123 Z','#a9daf2');
+   line('M245 127 Q250 124 252 120','#fff7df',2);
+  } else {
+   line('M150 176 Q159 184 168 176',C.ink,3.4);
+  }
+
+  if (calling) {
+   shape(g,'M191 251 Q206 220 212 193 L227 188 Q239 196 230 224 L216 257 Z','#83ae54');
+   shape(g,'M207 198 L208 176 Q207 168 213 168 Q218 170 219 177 L231 179 Q239 182 233 192 L228 201 Z','#ffd3b4');
+   shape(g,'M214 145 Q212 139 218 138 L234 140 Q239 141 238 147 L234 180 Q233 185 228 185 L214 183 Q209 182 210 177 Z','#3159d7');
+   line('M220 146 L231 147','#9bc4ff');
+   shape(g,'M91 247 Q102 244 112 255 L111 289 Q101 297 90 290 L87 270 Z','#ffd3b4');
+  } else {
+   shape(g,'M91 243 Q104 239 117 255 L110 275 Q97 279 86 268 Z','#88b055');
+   shape(g,'M110 257 Q123 258 135 270 L153 264 Q162 265 164 271 Q165 278 155 284 Q132 297 107 276 Z','#ffd3b4');
+   shape(g,'M150 239 L174 237 Q179 237 180 242 L183 275 Q183 280 178 281 L153 283 Q148 283 147 278 L144 246 Q144 241 150 239 Z','#3159d7');
+   line('M150 245 L173 243 L175 268','#8cbaff');
+   ellipse(g,153,248,3.5,3.5,'#273052');
+   if (alarmed) {
+    shape(g,'M218 251 Q204 222 202 197 L203 183 Q203 178 208 178 Q214 180 215 187 L217 192 Q223 184 228 188 Q233 194 225 204 Q234 222 236 246 Q232 255 218 251 Z','#ffd3b4');
+    line('M215 196 L219 200','#bd765d',1.8);
+   } else {
+    shape(g,'M218 249 Q207 257 193 260 L184 256 Q174 252 171 257 Q168 261 177 268 L172 270 Q169 273 176 276 Q190 282 207 272 L222 265 Z','#ffd3b4');
+    line('M183 263 L188 266 M178 270 L183 272','#bd765d',1.5);
+   }
   }
  });
  return 'url(' + portrait.image.toDataURL() + ')';
 }
-const portraits = [casePortrait(false), casePortrait(true)];
+const portraits = Object.fromEntries(caseSteps.map(([, , step]) => [step, casePortrait(step)]));
 const person = $('.case-person');
-person.style.backgroundImage = portraits[0];
+person.style.backgroundImage = portraits.photo;
 
 function updateCaseProjection() {
  const corners = [[-2.62,5.61], [3.12,5.61], [3.12,2.59], [-2.62,2.59]]
@@ -160,7 +221,7 @@ function playCaseMotion(from, to, duration, done) {
 function showCaseStep() {
  const [chapter, subtitle, step] = caseSteps[caseStep];
  caseWorld.dataset.step = step;
- person.style.backgroundImage = portraits[Number(step === 'charge')];
+ person.style.backgroundImage = portraits[step];
  for (const page of caseWorld.querySelectorAll('.phone-page')) {
   page.setAttribute('aria-hidden', String(!page.classList.contains(step+'-page')));
  }
