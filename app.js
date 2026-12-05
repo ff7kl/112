@@ -34,7 +34,7 @@ const policeTex=art(500,700,g=>{
  g.beginPath();g.moveTo(243,245);g.quadraticCurveTo(251,256,260,245);g.lineWidth=5;g.stroke();
 });
 function sprite(tex,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,alphaTest:.05}));m.position.set(x,y,z);root.add(m);return m}
-const police=sprite(policeTex,2.2,3.08,.55,2.03,-8.85);
+const police=sprite(policeTex,2.2,3.08,.32,2.03,-8.85);
 function audienceTexture(i){return art(300,420,g=>{const hair=['#544044','#735044','#363b54','#5c444c'][i%4],shirt=['#a6c7ed','#f5ce54','#a4bd8e','#fff0d0'][i%4];shape(g,'M83 226 Q144 206 212 230 L234 355 L63 355 Z',shirt);ellipse(g,150,157,70,74,'#ffd7ba');ellipse(g,216,173,15,21,'#ffd7ba');shape(g,'M80 188 Q46 144 79 104 Q65 83 98 85 Q103 58 126 76 Q150 46 168 73 Q198 56 205 84 Q239 84 230 111 Q260 140 222 184 L208 177 Q197 215 150 216 Q100 211 87 181 Z',hair);if(i%3===1)shape(g,'M82 143 Q48 189 79 241 L121 220 L111 161 Z',hair);if(i%3===2){ellipse(g,210,183,16,21,'#ffd7ba');g.lineWidth=5;shape(g,'M210 156 L238 160 L238 182 L219 181',hair)}shape(g,'M58 293 Q57 270 81 268 L219 268 Q242 269 242 294 L241 411 L59 411 Z',C.red);shape(g,'M73 286 Q151 275 227 287 L226 302 Q149 291 73 301 Z','#f76142',false);g.lineWidth=4;shape(g,'M65 325 L36 326 L34 345 L64 344 M239 325 L269 326 L269 345 L240 344',C.gold);});}
 // Long axis and repeated rows are kept at actual different world depths.
 box(16,.14,22,C.floor,0,-.12,-5);box(16,.14,7,C.cream,0,-.02,3.8);
@@ -44,7 +44,13 @@ for(let z=-10;z<1;z+=2.8){box(13,.2,.2,C.orange,0,6.5,z);for(const x of [-3.2,3.
 box(12,1.25,.12,C.orange,0,.62,-11.02);for(let x=-5.8;x<6;x+=.5)box(.015,1.12,.04,'#aa572a',x,.62,-10.94);
 box(8.8,.42,3,C.orange,.2,.2,-9.6);box(8.8,.08,3,C.gold,.2,.45,-9.6);box(9,.18,.5,C.orange,.2,.08,-7.8);
 box(6.18,3.4,.15,C.ink,.25,4.1,-10.98);box(5.98,3.2,.08,C.gold,.25,4.1,-10.86);box(5.78,3.02,.07,C.blue,.25,4.1,-10.78);
-for(let row=0;row<3;row++)for(const x of [-2.65,-1.35,1.35,2.65]){const z=-3.15-row*1.55;const i=row*4+(x>0?2:0)+(Math.abs(x)>2.5?1:0);sprite(audienceTexture(i),1.2,1.68,x,.92,z);for(const dx of [-.39,.39])box(.07,.55,.09,'#34354c',x+dx,.25,z+.01)}
+for (let row = 0; row < 3; row++) {
+ for (const [seat, x] of [-2.06, -1, 1, 2.06].entries()) {
+  const z = -3.35 - row * 1.2;
+  sprite(audienceTexture(row * 4 + seat), 1.2, 1.68, x, .92, z);
+  for (const dx of [-.39, .39]) box(.07, .55, .09, '#34354c', x + dx, .25, z + .01);
+ }
+}
 function plant(x,z,s=1){box(.6*s,.65*s,.6*s,C.cream,x,.325*s,z);for(let j=0;j<7;j++){const a=j*2.4,yy=(1+j%3*.24)*s;rod(new THREE.Vector3(x,.6*s,z),new THREE.Vector3(x+Math.cos(a)*.5*s,yy+.4*s,z+Math.sin(a)*.22*s),.025*s,'#417632');const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material(j%2?C.green:'#5ba93c'));leaf.scale.set(.31*s,.12*s,.09*s);leaf.rotation.z=a;leaf.position.set(x+Math.cos(a)*.45*s,yy+.4*s,z+Math.sin(a)*.22*s);root.add(leaf)}}plant(-3.35,-9.8,1.3);plant(3.7,-9.8,1.2);plant(-2.8,1.2,1.5);
 // Corridor wall has a true opening. It never covers the room with a flat picture.
 box(7,7,.28,C.cream,-4.85,3.1,0);box(7,7,.28,C.cream,4.85,3.1,0);box(2.7,2.8,.28,C.cream,0,5.7,0);
@@ -59,9 +65,22 @@ const knob=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,24),material(C.
 let state='black',started=0,progress=0,opens=0,raf=0,W=0,H=0,mobile=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth=t=>{t=THREE.MathUtils.clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
 function project(v){return v.clone().project(camera)}function screen(v){const p=project(v);return {x:(p.x+1)*W/2,y:(1-p.y)*H/2,z:p.z}}
-function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y=-1.44*smooth(p/.25);
- const startZ=mobile?34:37,endZ=mobile?-.9:-.5;camera.position.set(THREE.MathUtils.lerp(0,mobile?.52:-.85,travel),THREE.MathUtils.lerp(2.22,mobile?2.9:2.8,travel),THREE.MathUtils.lerp(startZ,endZ,travel));
- const initialFov=THREE.MathUtils.radToDeg(2*Math.atan((mobile?7.9:6.1)/2/startZ));const focusZ=-10.8, endFov=mobile?68:43;const dist=Math.exp(THREE.MathUtils.lerp(Math.log(startZ-focusZ),Math.log(endZ-focusZ),travel));camera.position.z=focusZ+dist;const initialHeight=2*(startZ-focusZ)*Math.tan(THREE.MathUtils.degToRad(initialFov)/2),finalHeight=2*(endZ-focusZ)*Math.tan(THREE.MathUtils.degToRad(endFov)/2);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(THREE.MathUtils.lerp(initialHeight,finalHeight,travel)/(2*dist)));camera.aspect=W/H;camera.lookAt(THREE.MathUtils.lerp(camera.position.x,.25,travel),camera.position.y,-10.8);camera.updateProjectionMatrix();camera.updateMatrixWorld();renderer.render(scene,camera);
+function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = -1.9 * smooth(p / .25);
+ const startZ = mobile ? 34 : 37;
+ const endZ = mobile ? -1.48 : -1.15;
+ const focusZ = -10.8;
+ const distance = Math.exp(THREE.MathUtils.lerp(Math.log(startZ - focusZ), Math.log(endZ - focusZ), travel));
+ const lateralMove = Math.sin(Math.PI * travel) * (mobile ? .34 : .73);
+ const endX = .25 * travel;
+ camera.position.set(endX - lateralMove, THREE.MathUtils.lerp(2.22, mobile ? 2.9 : 2.8, travel), focusZ + distance);
+ camera.aspect = W / H;
+ const initialHeight = (mobile ? 7.9 : 6.1) * (startZ - focusZ) / startZ;
+ const finalHeight = mobile ? Math.max(12.5, 6.85 / camera.aspect) : 8.35;
+ camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(THREE.MathUtils.lerp(initialHeight, finalHeight, travel) / (2 * distance)));
+ camera.lookAt(endX - lateralMove * (1 - travel), camera.position.y, focusZ);
+ camera.updateProjectionMatrix();
+ camera.updateMatrixWorld();
+ renderer.render(scene, camera);
  const k=screen(door.localToWorld(new THREE.Vector3(-2.1,1.75,.3)));hit.style.left=k.x+'px';hit.style.top=k.y+'px';
  const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';title.style.opacity=String(smooth((p-.24)/.13));const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
 }
@@ -69,5 +88,4 @@ function resize(){W=innerWidth;H=$('#frame').clientHeight;mobile=W/H<.85;rendere
 entry.addEventListener('click',()=>{if(state!=='black')return;state='revealing';entry.classList.add('gone');setTimeout(()=>{entry.hidden=true;state='door';hit.disabled=false;hint.textContent='轻点金色门把手';hint.classList.add('visible');hit.focus({preventScroll:true});},reduced?220:820)});
 hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;});
-window.READY=true;window.h5Debug=()=>({state,opens,progress,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(new THREE.Vector3(.55,2.03,-8.85)),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
-
+window.READY=true;window.h5Debug=()=>({state,opens,progress,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
