@@ -156,3 +156,42 @@
 #lecture-line[data-side]::before{top:var(--tail-y,50%);width:12px;height:12px;transform:translateY(-50%) rotate(45deg);border:0}
 #lecture-line[data-side=left]::before{left:auto;right:-8px;border-top:2px solid #30252b;border-right:2px solid #30252b}
 #lecture-line[data-side=right]::before{left:-8px;border-bottom:2px solid #30252b;border-left:2px solid #30252b}
+@media(max-aspect-ratio:17/20){
+ #case-world[data-step=photo] .landing{
+  background:linear-gradient(#fff1d2 0 43%,#ee6a36 43% 44.5%,#cf6039 44.5% 47%,#b6a6bc 47%);
+ }
+ #case-world[data-step=photo] .landing::after{top:47%}
+ #case-world[data-step=photo] .home-door{left:3.5%;top:10%;bottom:auto;width:47%;height:37%}
+ #case-world[data-step=photo] .mat{left:4%;top:47%;width:36%;height:7%}
+ #case-world[data-step=photo] > .parcel{left:10%;top:31%;width:46vw}
+ #case-world[data-step=photo] .case-person{
+  top:10%;bottom:auto;left:50%;width:min(51vw,37dvh);
+ }
+ #case-world[data-step=photo] .phone{
+  left:36%;top:65%;width:59vw;height:min(40%,385px);min-height:0;
+  transition:left .7s ease,top .7s ease,width .7s ease,height .7s ease,transform .7s ease;
+ }
+ #case-world[data-step=photo] .photo-page{padding:21px 10px 7px;gap:5px}
+ #case-world[data-step=photo] .photo-preview{min-height:0;padding:5% 4%}
+ #case-world[data-step=photo] .privacy-label{padding:6px;gap:3px;font-size:clamp(11px,3.1vw,15px)}
+ #case-caption[data-step=photo]{bottom:calc(12px + env(safe-area-inset-bottom));justify-content:space-between}
+ #case-caption[data-step=photo] #case-chapter{display:none}
+ #case-caption[data-step=photo] #case-subtitle{margin:0}
+ #case-world.photo-advancing .phone{left:46%;top:44.5%;width:min(64vw,270px);height:min(58%,465px);transform:translate(-50%,-50%) scale(1.08)}
+ #case-world.photo-advancing .landing{transition:scale .7s ease,translate .7s ease;scale:1.15;translate:3% 6%}
+ #case-world.photo-advancing > .parcel{transition:translate .7s ease;translate:-14% 24%}
+ #case-world.photo-advancing .case-person{transition:translate .7s ease;translate:12% -8%}
+ #case-world.photo-advancing .photo-page{opacity:0}
+ #case-world.photo-advancing .call-page{visibility:visible;opacity:1;transform:none}
+}
+@media(max-height:680px) and (max-aspect-ratio:17/20){
+ #case-world[data-step=photo] .home-door{top:7%;height:37%}
+ #case-world[data-step=photo] .home-door i{top:53%}
+ #case-world[data-step=photo] .case-person{top:3%;width:min(45vw,32dvh)}
+ #case-world[data-step=photo] > .parcel{top:27%;width:min(44vw,26dvh)}
+ #case-world[data-step=photo] .phone{top:61%;height:clamp(210px,43%,280px)}
+ #case-world.photo-advancing .phone{top:42%;height:62%;min-height:272px}
+}
+@media(prefers-reduced-motion:reduce){
+ #case-world.photo-advancing .phone,#case-world.photo-advancing .landing,#case-world.photo-advancing > .parcel,#case-world.photo-advancing .case-person{transition-duration:.18s}
+}

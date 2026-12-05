@@ -385,6 +385,7 @@ function playCaseMotion(from, to, duration, done) {
 function showCaseStep() {
  const [chapter, subtitle, step] = caseSteps[caseStep];
  caseWorld.dataset.step = step;
+ caseCaption.dataset.step = step;
  person.style.backgroundImage = portraits[step];
  for (const page of caseWorld.querySelectorAll('.phone-page')) {
   page.setAttribute('aria-hidden', String(!page.classList.contains(step+'-page')));
@@ -421,13 +422,28 @@ caseNext.addEventListener('click', () => {
  caseBusy = true;
  caseNext.disabled = true;
  if (caseStep < 2) {
-  caseStep++;
-  showCaseStep();
-  setTimeout(() => {
-   caseBusy = false;
-   caseNext.disabled = false;
-   caseNext.focus({preventScroll:true});
-  }, reduced ? 240 : 780);
+  if (caseStep === 0 && mobile) {
+   caseWorld.classList.add('photo-advancing');
+   const callPage = caseWorld.querySelector('.call-page');
+   callPage.setAttribute('aria-hidden','false');
+   caseWorld.querySelector('.photo-page').setAttribute('aria-hidden','true');
+   setTimeout(() => {
+    caseStep++;
+    showCaseStep();
+    caseWorld.classList.remove('photo-advancing');
+    caseBusy = false;
+    caseNext.disabled = false;
+    caseNext.focus({preventScroll:true});
+   }, reduced ? 240 : 740);
+  } else {
+   caseStep++;
+   showCaseStep();
+   setTimeout(() => {
+    caseBusy = false;
+    caseNext.disabled = false;
+    caseNext.focus({preventScroll:true});
+   }, reduced ? 240 : 780);
+  }
   return;
  }
  state = 'case-returning';
