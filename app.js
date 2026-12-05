@@ -299,6 +299,12 @@ function playGuideQuestion() {
  }
  card.hidden = false;
  state = 'guide-question';
+ if (!reduced) {
+  words.animate([
+   {transform:'scale(.76)'},
+   {transform:'scale(1.13)'}
+  ],{duration:1000,easing:'ease-out',fill:'both'});
+ }
  setTimeout(() => {
   openGuideBoard();
   guideBoard.inert = true;
@@ -308,9 +314,9 @@ function playGuideQuestion() {
    words.hidden = true;
    for (const {piece,row,col} of pieces) {
     piece.animate([
-     {opacity:1,transform:'translate(0,0)'},
+     {opacity:1,transform:'translate(0,0) scale(1.13)'},
      {opacity:1,offset:.60},
-     {opacity:0,transform:'translate('+((col-3)*13)+'vw,'+((row-1)*32 + (col%2)*12 - 6)+'vh) rotate('+((col-3)*14+(row-1)*17)+'deg)'}
+     {opacity:0,transform:'translate('+((col-3)*13)+'vw,'+((row-1)*32 + (col%2)*12 - 6)+'vh) rotate('+((col-3)*14+(row-1)*17)+'deg) scale(1.13)'}
     ],{duration,easing:'ease-out',fill:'both'});
    }
   }

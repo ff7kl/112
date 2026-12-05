@@ -82,11 +82,11 @@
 #case-entry:focus-visible span{outline:3px solid #ffd34c;outline-offset:3px}
 #lecture-line{bottom:auto;max-width:350px;width:max-content;font-size:clamp(15px,1.5vw,21px);max-inline-size:min(82vw,350px);line-height:1.45}
 #lecture-line::before{content:"";position:absolute;left:calc(50% - 10px);top:-11px;width:18px;height:18px;background:#fff5df;border-top:2px solid #30252b;border-left:2px solid #30252b;transform:rotate(45deg)}
-#lecture-warning{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;pointer-events:none;background:#142c88e8;color:#fff5df;animation:warning-veil 2.35s ease both}
+#lecture-warning{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;pointer-events:none;background:#142c88;color:#fff5df;animation:warning-veil 2.35s ease both}
 #lecture-warning div{font-size:min(13vw,17vh);line-height:1.05;font-weight:900;white-space:nowrap;text-shadow:.045em .055em #222451;animation:warning-grow 2.35s ease both}
 #lecture-warning strong{display:block;font-size:min(27vw,27vh);color:#ffd34c;margin-bottom:.09em}
 @keyframes warning-grow{0%{opacity:0;transform:scale(.82)}22%{opacity:1;transform:scale(1)}65%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.19)}}
-@keyframes warning-veil{0%,100%{opacity:0}22%,63%{opacity:1}}
+@keyframes warning-veil{0%{opacity:0;background:#142c88}22%,65%{opacity:1;background:#142c88}100%{opacity:1;background:#ff842e}}
 @media(prefers-reduced-motion:reduce){#lecture-warning div{animation:none}}
 
 #guide-board{position:absolute;z-index:2;color:#fff5df;padding:5px 9px 8px;text-align:center;overflow:hidden;background:#173fda;border-radius:3px;display:flex;flex-direction:column;gap:5px}
