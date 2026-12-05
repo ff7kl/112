@@ -54,7 +54,7 @@
 #case-world[data-step=call] .phone,#case-world[data-step=charge] .phone{transform:translate(-50%,-50%) scale(1.08)}
 #case-world.returning .phone{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 9px var(--cobalt);transition-duration:.35s}
 #case-caption,#lecture-line{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 26px),680px);margin:0;border:2px solid #30252b;background:#fff5df;color:#30252b;border-radius:12px;box-shadow:0 4px 0 #30252b35}
-#case-caption{display:flex;align-items:center;gap:12px;padding:10px 12px;border-color:transparent;background:linear-gradient(#fff5df,#fff5df) padding-box,linear-gradient(125deg,#ff852d 0%,#e56827 28%,#30252b 78%,#181519 100%) border-box}
+#case-caption{display:flex;align-items:center;gap:12px;padding:10px 12px;box-shadow:var(--orange-ink-rim),0 4px 0 #30252b35}
 #case-chapter{display:block;color:#1a3ec9;font-weight:800;font-size:13px}
 #case-subtitle{margin:3px 0 0;font-size:clamp(13px,1.6vw,17px);line-height:1.45}
 #case-next{flex:none;min-height:44px;padding:.5em .9em;border:2px solid #30252b;border-radius:8px;background:#ffd34c;color:#30252b;font-weight:800;cursor:pointer}
@@ -147,3 +147,7 @@
 .guide-illustration[data-kind=photo] .guide-prop{background:linear-gradient(145deg,#fff4d9,#f9d39e)}
 .guide-illustration[data-kind=help] .guide-prop{background:#e9f4d4}
 @media(max-aspect-ratio:17/20){#guide-art{top:42%}}
+
+/* The outer rings follow the rounded outline on all four sides. */
+:root{--orange-ink-rim:0 0 .65px 1px #a34730,0 0 .7px 2px #ff852d}
+#case-next,#guide-back{background:#ffad5c;box-shadow:var(--orange-ink-rim)}
