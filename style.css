@@ -222,7 +222,7 @@
 #ending-text{margin:0;font-size:clamp(30px,min(4vw,8vh),76px);line-height:1.55;letter-spacing:.025em;font-weight:800;line-break:strict}
 #ending-text span{opacity:0}
 #ending-text span.visible{opacity:1}
-#ending-credit{align-self:flex-end;margin:0;max-width:100%;color:#fff3d9;font-weight:900;font-size:clamp(13px,1.7vw,25px);line-height:1.4;text-align:right;opacity:0}
+#ending-credit{align-self:flex-end;margin:0;max-width:100%;color:#000;font-weight:900;font-size:clamp(13px,1.7vw,25px);line-height:1.4;text-align:right;opacity:0}
 #ending-credit.visible{animation:ending-appear .5s ease both}
 @keyframes ending-appear{from{opacity:0}to{opacity:1}}
 @media(max-aspect-ratio:17/20){
