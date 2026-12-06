@@ -512,6 +512,7 @@ const ending = $('#ending');
 const endingWave = $('#ending-wave');
 const endingText = $('#ending-text');
 const endingCredit = $('#ending-credit');
+const finalBlack = $('#final-black');
 const endingQuotes = [
  ['中华人民共和国公民的人格尊严不受侵犯。','《中华人民共和国宪法》第三十八条（节选）'],
  ['自然人的个人信息受法律保护，任何组织、个人不得侵害自然人的个人信息权益。','《中华人民共和国个人信息保护法》第二条']
@@ -666,7 +667,21 @@ async function playEnding() {
  reading.getAnimations().forEach(animation=>animation.cancel());
  await typeEndingQuote(1);
  state='ending-complete';
+ await pause(reduced?2000:4500);
+ finalBlack.hidden=false;
+ state='final-fading';
+ await finalBlack.animate([{opacity:0},{opacity:1}],{duration:reduced?180:900,easing:'ease-in-out',fill:'forwards'}).finished;
+ ending.hidden=true;
+ finalBlack.disabled=false;
+ state='final-black';
 }
+
+finalBlack.addEventListener('click',()=>{
+ if(state!=='final-black') return;
+ state='restarting';
+ finalBlack.disabled=true;
+ location.reload();
+});
 
 
 guideBack.addEventListener('click', () => {

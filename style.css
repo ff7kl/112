@@ -225,12 +225,18 @@
 #ending-credit{align-self:flex-end;margin:0;max-width:100%;color:#000;font-weight:900;font-size:clamp(13px,1.7vw,25px);line-height:1.4;text-align:right;opacity:0}
 #ending-credit.visible{animation:ending-appear .5s ease both}
 @keyframes ending-appear{from{opacity:0}to{opacity:1}}
+#final-black{position:absolute;inset:0;z-index:14;width:100%;height:100%;padding:0;border:0;border-radius:0;background:#000;overflow:hidden;cursor:pointer;touch-action:manipulation}
+#final-black::before,#final-black::after{content:"";position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0%,#b7d4ff 13%,#4468a6 33%,transparent 70%);filter:blur(1px);opacity:.2;animation:final-glimmer 5.2s ease-in-out infinite alternate}
+#final-black::before{width:clamp(26px,3vw,46px);height:clamp(26px,3vw,46px);left:52%;top:48%}
+#final-black::after{width:clamp(12px,1.2vw,18px);height:clamp(12px,1.2vw,18px);left:67%;top:36%;opacity:.1;animation-delay:-2.6s}
+#final-black:focus-visible{outline:2px solid #6f8ac2;outline-offset:-12px}
+@keyframes final-glimmer{0%,30%{opacity:.06;transform:scale(.7)}70%,100%{opacity:.26;transform:scale(1.15)}}
 @media(max-aspect-ratio:17/20){
  .ending-reading{inset:37% 7% 9%}
  #ending-text{font-size:clamp(23px,min(7.1vw,5.4vh),42px);line-height:1.63}
  #ending-credit{font-size:clamp(12px,3.4vw,17px)}
 }
-@media(prefers-reduced-motion:reduce){.constitution-badge,#ending-credit.visible{animation-duration:.16s}}
+@media(prefers-reduced-motion:reduce){.constitution-badge,#ending-credit.visible{animation-duration:.16s}#final-black::before,#final-black::after{animation:none;opacity:.1}}
 .guide-detail-scene[data-kind=call]{--focus-x:70%;--focus-y:49%}
 .guide-detail-scene[data-kind=call] h2{top:3.4%;font-size:clamp(27px,4.55vw,75px)}
 .guide-detail-scene[data-kind=call] picture{inset:17% 1.2% 3%}
