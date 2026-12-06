@@ -224,7 +224,7 @@
 #ending-text{margin:0;font-size:clamp(30px,min(4vw,8vh),76px);line-height:1.55;letter-spacing:.025em;font-weight:800;line-break:strict}
 #ending-text span{opacity:0}
 #ending-text span.visible{opacity:1}
-#ending-credit{align-self:flex-end;margin:0;max-width:100%;background:#fff3d9;color:#181519;padding:.28em .6em;font-weight:900;font-size:clamp(13px,1.7vw,25px);line-height:1.4;text-align:right;border-radius:4px;opacity:0}
+#ending-credit{align-self:flex-end;margin:0;max-width:100%;color:#fff3d9;font-weight:900;font-size:clamp(13px,1.7vw,25px);line-height:1.4;text-align:right;opacity:0}
 #ending-credit.visible{animation:ending-appear .5s ease both}
 @keyframes ending-appear{from{opacity:0}to{opacity:1}}
 @media(max-aspect-ratio:17/20){
@@ -241,3 +241,9 @@
  .guide-detail-scene[data-kind=call] h2{top:3.6%;font-size:clamp(23px,7vw,35px)}
  .guide-detail-scene[data-kind=call] picture{inset:16% 2% 4%}
 }
+
+#guide-reminders{position:absolute;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;background:#142c88;pointer-events:none;font-weight:900;text-align:center;line-height:1.1}
+#guide-reminders>div{grid-area:1/1;white-space:nowrap}
+#guide-warning{font-size:min(13vw,17dvh);color:#fff3d9}
+#guide-warning strong{display:block;color:#ffd34c;font-size:min(27vw,27dvh)}
+.question-words{color:#171315;font-size:min(17vw,21dvh)}

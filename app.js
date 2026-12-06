@@ -691,6 +691,48 @@ guideBack.addEventListener('click', () => {
 });
 
 
+async function playGuideReminders() {
+ const overlay = $('#guide-reminders');
+ const warning = $('#guide-warning');
+ const question = $('#guide-question');
+ overlay.hidden = false;
+ state = 'guide-warning';
+ const fade = reduced ? 700 : 2050;
+ const background = overlay.animate([
+  {backgroundColor:'#142c88'},{backgroundColor:'#142c88',offset:.65},{backgroundColor:'#ff842e'}
+ ],{duration:fade,fill:'forwards'});
+ warning.animate(reduced ? [{opacity:1},{opacity:0}] : [
+  {opacity:0,transform:'scale(.85)'},{opacity:1,transform:'scale(1)',offset:.24},
+  {opacity:1,transform:'scale(1.06)',offset:.62},{opacity:0,transform:'scale(1.18)'}
+ ],{duration:fade,fill:'forwards'});
+ await background.finished;
+ warning.hidden = true;
+ question.hidden = false;
+ state = 'guide-question';
+ const grow = reduced ? 750 : 1000;
+ if (!reduced) question.animate([{transform:'scale(.76)'},{transform:'scale(1.12)'}],{duration:grow,easing:'ease-out',fill:'forwards'});
+ await pause(grow);
+ const duration = reduced ? 170 : 640;
+ if (!reduced) {
+  for (let i=0;i<21;i++) {
+   const piece = question.cloneNode(true);
+   piece.removeAttribute('id');
+   piece.classList.add('question-fragment');
+   const row=Math.floor(i/7), col=i%7;
+   piece.style.clipPath='inset('+[row*100/3,(6-col)*100/7,(2-row)*100/3,col*100/7].map(n=>n+'%').join(' ')+')';
+   overlay.append(piece);
+   piece.animate([
+    {opacity:1,transform:'scale(1.12)'},{opacity:1,offset:.55},
+    {opacity:0,transform:'translate('+((col-3)*13)+'vw,'+((row-1)*31+(col%2)*10-5)+'vh) rotate('+((col-3)*14+(row-1)*17)+'deg) scale(1.12)'}
+   ],{duration,easing:'ease-out',fill:'both'});
+  }
+  question.hidden = true;
+ }
+ await overlay.animate([{opacity:1},{opacity:1,offset:.18},{opacity:0}],{duration,fill:'forwards'}).finished;
+ overlay.hidden = true;
+ startGuideReveal();
+}
+
 function startGuideReveal() {
  guideMode = true;
  guideBoard.hidden = false;
@@ -914,7 +956,7 @@ caseNext.addEventListener('click', () => {
   state = 'guide-settling';
   caseBusy = false;
   draw();
-  setTimeout(startGuideReveal,reduced ? 80 : 450);
+  setTimeout(playGuideReminders,reduced ? 80 : 450);
 
  }), reduced ? 100 : 380);
 });
