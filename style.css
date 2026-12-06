@@ -217,9 +217,7 @@
 @media(prefers-reduced-motion:reduce){.guide-detail-frame canvas{transition:none}}
 #ending-wave,#ending{position:absolute;inset:0;width:100%;height:100%;z-index:12;background:#1245ef}
 #ending{color:#fffefa;overflow:hidden}
-.constitution-badge{position:absolute;top:calc(clamp(19px,5vh,53px) + env(safe-area-inset-top));left:calc(clamp(18px,6vw,94px) + env(safe-area-inset-left));isolation:isolate;display:grid;place-items:center;width:clamp(65px,8vw,118px);height:clamp(74px,9vw,136px);background:#fff3d9;border:4px solid #11234a;border-radius:8px 14px 14px 8px;box-shadow:4px 5px #102a80,inset 9px 0 #ff672f;animation:ending-appear .55s ease both}
-.constitution-badge::after{content:"";position:absolute;right:8%;left:18%;bottom:6%;height:6%;background:#e4cfac;border:2px solid #11234a;border-radius:4px}
-.constitution-badge span{margin-left:8px;color:#11234a;font-weight:900;font-size:clamp(19px,2.8vw,39px)}
+.constitution-badge{position:absolute;top:calc(clamp(19px,5vh,53px) + env(safe-area-inset-top));left:clamp(18px,6vw,94px);width:clamp(76px,9vw,132px);height:auto;object-fit:contain;animation:ending-appear .55s ease both}
 .ending-reading{position:absolute;z-index:1;inset:38% max(8%,env(safe-area-inset-right)) 9% max(8%,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(17px,3.5vh,42px)}
 #ending-text{margin:0;font-size:clamp(30px,min(4vw,8vh),76px);line-height:1.55;letter-spacing:.025em;font-weight:800;line-break:strict}
 #ending-text span{opacity:0}
