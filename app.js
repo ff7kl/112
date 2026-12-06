@@ -194,14 +194,14 @@ const screenSizes = lectureScreen.map(part => [part.geometry.parameters.width,pa
 
 let guideItem = null;
 const guideTopics = [
- ['form','报名表','填表看用途','先确认谁在收集、用来做什么。只填报名所需的信息，来历不明的表单先别上传证件。',[['校园活动报名','主办方：校园活动组','用途：活动报名'],['证件','核实来历再上传']]],
- ['permission','手机权限弹窗','权限按需开','先看看权限和当前功能有没有关系。领券却要访问通讯录，可以点「不允许」。用不到的权限，可以到手机设置里关闭。',[['领取优惠券','查看活动'],['访问通讯录？','不允许']]],
- ['photo','快递盒和照片','发图先检查','发图前检查面单、票据、证件、二维码和位置。照片里有别人的信息，也记得遮住。',[['发布预览','姓名','手机号','地址']]],
- ['call','来电手机','去官方核实','对方能报出个人信息，也可能是冒充客服。遇到退款、赔付等通知，自己打开官方 App 核实。密码和验证码别发给别人。',[['陌生来电','自称快递客服'],['官方 App','退款与售后 · 查看进度']]],
- ['device','旧手机和锁','管好账号设备','重要账号使用不同密码，有条件就开启两步验证。转让旧手机前，先备份、退出账号，再清除设备数据。',[['账号安全','不同密码','两步验证'],['转让旧手机','备份 → 退出账号','清除设备数据']]],
- ['help','设置和求助','发现异常及时处理','发现信息被滥用，保留截图和记录，联系平台核查。可按情况撤回同意，或依法申请查阅、更正、删除个人信息。发现异常扣款，及时联系银行或支付平台。',[['保存截图','时间 · 对话 · 交易记录'],['平台客服 / 隐私设置','联系平台核查','撤回同意 · 管理个人信息']]]
+ ['form','报名表','填表看用途','先确认谁在收集、用来做什么，只填活动需要的信息。','女孩手持橙色夹板，志愿者指向主办方和用途。'],
+ ['permission','手机权限弹窗','权限按需开','领券用不到通讯录，可以点「不允许」。用不到的权限可以到手机设置里关闭。','手机同时显示优惠券和通讯录权限提示，手指点不允许。'],
+ ['photo','快递盒和照片','发图先检查','发图前检查面单、证件和位置，也留意照片里有没有别人的信息。','蓝门旁放着快递盒。手机预览用不透明色块遮住整张面单。'],
+ ['call','来电手机','去官方核实','即使对方能报出你的信息，也先通过官方 App 或官方电话核实。密码和验证码别发给别人。','橙衣人物挂断陌生来电，然后打开官方 App。'],
+ ['device','旧手机和锁','管好账号设备','重要账号用不同密码，有条件就开启两步验证。转让旧设备前先备份、退出账号并清除数据。','一只手把显示初始设置的手机放入橙色转让盒。'],
+ ['help','设置和求助','发现异常及时处理','保存截图和记录，联系平台核查。发现异常扣款，及时联系银行或支付平台。','手机先保存异常提醒的截图，再打开平台官方客服。']
 ];
-
+let detailTimer;
 
 function guideDrawing(kind) {
  return art(300,160,g=>{
@@ -270,8 +270,164 @@ function makeGuideIcon(kind) {
  return icon;
 }
 
+
+function guideScene(kind,portrait,phase=0) {
+ const width=portrait?440:900, height=portrait?535:460;
+ const ink='#11234a', cream='#fff3d9', cobalt='#1652dc', orange='#fc602a', skin='#ffd0a8', pink='#ff9691';
+ const canvas=document.createElement('canvas');
+ canvas.width=width*2;canvas.height=height*2;
+ const g=canvas.getContext('2d');
+ g.scale(2,2);g.strokeStyle=ink;g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+ function box(x,y,w,h,r,color) {
+  g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();g.stroke();
+ }
+ function path(d,color) {shape(g,d,color)}
+ function line(d,color=ink,w=5) {
+  g.save();g.strokeStyle=color;g.lineWidth=w;g.stroke(new Path2D(d));g.restore();
+ }
+ function text(s,x,y,size=20,color=ink,align='center') {
+  g.fillStyle=color;g.font='800 '+size+'px "Microsoft YaHei","PingFang SC",sans-serif';
+  g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+ }
+ function place(x,y,size,angle,draw) {
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);draw();g.restore();
+ }
+ function person(shirt,hair,long=false) {
+  if(long)path('M-85 88 Q-110 66 -87 13 Q-96 -78 -25 -100 Q74 -128 90 -40 L99 65 Q109 110 64 116 L-57 116 Z',hair);
+  path('M-111 222 Q-113 143 -64 107 L-26 84 H31 L72 108 Q121 148 116 222 Z',shirt);
+  path('M-32 96 L3 127 L39 96 L47 111 L5 148 L-44 112 Z',cream);
+  ellipse(g,-70,17,17,22,skin);ellipse(g,68,17,17,22,skin);
+  ellipse(g,0,-3,68,75,skin);
+  path('M-68 16 Q-87 -14 -77 -54 Q-63 -91 -38 -91 Q-10 -110 23 -94 Q68 -89 77 -50 L72 11 Q55 2 34 -42 Q20 -4 -6 -9 L-4 -30 Q-27 3 -62 9 Z',hair);
+  ellipse(g,-23,16,6,9,ink,false);ellipse(g,26,16,6,9,ink,false);
+  ellipse(g,-43,37,12,7,pink,false);ellipse(g,46,37,12,7,pink,false);
+  line('M-8 38 Q2 51 13 38',ink,4);
+ }
+ function handset() {
+  box(-82,-143,164,286,22,ink);
+  box(-74,-135,148,270,15,cobalt);
+  box(-63,-120,126,239,11,cream);
+  line('M-17 -125 h34',ink,5);
+ }
+ function screenHand(poke=true) {
+  path(poke?
+   'M51 152 L12 100 L-16 50 Q-26 32 -13 28 Q-4 25 4 38 L27 59 Q38 50 44 60 Q55 55 63 68 Q75 65 83 78 L114 126 L97 165 Z':
+   'M-89 163 L-96 108 Q-105 82 -98 64 Q-90 53 -82 61 L-70 82 L-54 84 Q-40 86 -45 100 L-65 111 L-45 163 Z',skin);
+ }
+ function sparks(x,y) {
+  g.save();g.translate(x,y);line('M0 17 l8 -16 M14 28 l18 -12 M23 42 l19 -1','#ffd34c',8);g.restore();
+ }
+ function doorParcel(x,y,scale) {
+  place(x,y,scale,-.11,()=>{
+   box(-124,-128,141,185,8,cream);box(-110,-114,112,168,4,cobalt);line('M-100 -83 h92 v72 h-92 Z','#102c84',5);
+   line('M-27 -21 h22','#ffd34c',7);
+   path('M-72 30 L33 7 L113 39 L22 72 Z','#ffd69b');
+   path('M-72 30 L22 72 L21 133 L-73 94 Z','#f6a25f');
+   path('M22 72 L113 39 L112 100 L21 133 Z',orange);
+   box(-45,31,67,30,4,cream);line('M-39 42 h50 M-39 51 h36',ink,3);
+  });
+ }
+ const cx=width/2;
+ if(kind==='form') {
+  const base=portrait?220:180, size=portrait?.76:1.20;
+  place(cx-(portrait?134:225),base+(portrait?-22:0),size,0,()=>person(cream,ink,true));
+  place(cx+(portrait?132:223),base+(portrait?-19:-32),size,0,()=>{
+   person('#2450c9','#453749');
+   path('M-36 126 L-4 176 L22 126 L37 133 L1 193 L-51 134 Z',orange);
+   box(-21,174,44,34,6,cream);line('M-9 189 h20',cobalt,4);
+  });
+  place(cx,portrait?287:252,portrait?.88:1.35,.08,()=>{
+   box(-96,-118,192,236,15,orange);box(-78,-83,156,178,8,cream);box(-39,-125,78,34,7,cream);
+   text('主办方',-62,-58,24,ink,'left');box(-63,-38,124,23,5,'#fffaf0');
+   text('用途',-62,14,24,ink,'left');box(-63,35,124,23,5,'#fffaf0');
+  });
+  const x=portrait?297:579,y=portrait?287:245;
+  place(x,y,portrait?.76:1.07,0,()=>path('M98 88 L58 46 Q36 28 -29 6 Q-46 1 -49 -8 Q-47 -19 -29 -17 L32 1 Q52 1 71 24 L118 71 Z',skin));
+  place(cx-(portrait?81:102),portrait?369:377,portrait?.80:1.05,0,()=>path('M-86 46 Q-56 9 -22 10 Q-8 -14 11 -17 Q30 -19 33 -9 Q30 -1 14 7 H47 Q66 8 63 18 Q60 29 45 31 L24 34 Q-8 41 -24 37 L-84 80 Z',skin));
+  sparks(cx+(portrait?20:110),portrait?127:82);
+  const deskY = portrait ? 435 : 417;
+  box(-7,deskY,width+13,88,24,orange);
+  line('M0 '+(deskY+31)+' H'+width,'#b9432d',4);
+  if (!portrait) {
+   place(57,deskY-14,1,0,()=>{
+    line('M-7 -7 l-11 -35','#ffd34c',10);
+    line('M6 -7 l13 -35',cobalt,10);
+    box(-23,-9,47,29,4,cream);
+   });
+   box(width-114,deskY-30,79,18,5,cream);
+   box(width-128,deskY-13,93,20,5,cobalt);
+  }
+ } else if(kind==='permission') {
+  place(portrait?19:141,portrait?413:338,portrait?1.17:1.60,-.18,()=>person('#2444a6',ink,true));
+  place(cx+29,portrait?249:220,portrait?1.37:1.43,-.07,()=>{
+   handset();screenHand(false);
+   box(-53,-99,106,39,8,'#ffd58a');text('领取优惠券',0,-79,16);
+   box(-54,-48,108,124,9,'#fffaf0');text('允许访问',0,-24,16);text('通讯录？',0,-3,16);
+   box(-46,19,92,33,6,orange);text('不允许',0,36,18,cream);
+   place(39,0,.82,-.14,()=>screenHand());
+  });
+  sparks(cx+(portrait?128:167),portrait?88:69);
+ } else if(kind==='photo') {
+  path(portrait?'M0 264 L440 140 V535 H0 Z':'M0 234 L900 100 V460 H0 Z','#3975e4');
+  doorParcel(portrait?124:268,portrait?175:211,portrait?1:1.24);
+  place(portrait?286:615,portrait?338:245,portrait?1.21:1.42,.16,()=>{
+   handset();text('发布预览',0,-96,17);
+   box(-51,-75,102,143,6,'#ffcb89');
+   box(-43,-65,86,61,4,cobalt);
+   path('M-40 -8 L6 -26 L43 -10 V56 H-40 Z','#eb9a55');
+   box(-34,8,66,29,3,ink);
+   text('已遮住面单',0,89,14);
+   place(26,-11,.68,-.24,()=>screenHand());
+  });
+ } else if(kind==='call') {
+  const x=portrait?118:258, y=portrait?161:177;
+  box(portrait?16:101,18,portrait?159:231,portrait?225:268,11,'#e9f4ff');
+  line(portrait?'M95 19 v222 M18 116 h153':'M216 20 v264 M104 143 h226',cobalt,9);
+  place(x,y,portrait?1.05:1.33,.10,()=>person(orange,ink));
+  const armX = portrait ? 163 : 351;
+  const armY = portrait ? 324 : 312;
+  place(armX,armY,portrait?.78:1.12,-.16,()=>{
+   path('M-52 39 L-16 15 L21 12 L44 -11 Q51 -17 58 -11 Q64 -6 57 3 L43 24 Q35 38 11 39 L-29 66 Z',skin);
+  });
+  place(portrait?294:622,portrait?326:253,portrait?1.15:1.36,-.04,()=>{
+   handset();screenHand(false);
+   if(!phase){text('陌生来电',0,-63,19);ellipse(g,0,-12,23,23,orange);text('☎',0,-13,23,cream);text('挂断',0,60,18);}
+   else {text('官方 App',0,-72,20);box(-38,-34,76,70,9,'#dae6ff');path('M-26 -8 L0 -24 L26 -8 Z',orange);line('M-22 22 h44 M-15 -6 v23 M0 -6 v23 M15 -6 v23',cobalt,4);text('核实订单',0,69,16);}
+  });
+  box(-7,portrait?492:413,width+15,76,19,orange);
+ } else if(kind==='device') {
+  path(portrait?'M-20 139 L440 34 L482 473 L-20 563 Z':'M0 189 L900 84 V460 H0 Z','#6997ed');
+  const x=portrait?220:464, y=portrait?279:248;
+  place(x,y,portrait?1.03:1.38,-.14,()=>{
+   path('M-121 63 L-47 9 L134 12 L89 65 Z','#ffd197');
+   place(1,-48,.79,.29,()=>{handset();text('欢迎使用',0,-49,18);text('初始设置',0,-18,16);});
+   path('M-121 63 L89 65 L95 153 L-120 151 Z',orange);
+   path('M89 65 L134 12 L136 106 L95 153 Z','#dd572e');
+   box(-88,92,127,39,6,cream);text('转让盒',-25,113,22);
+   path('M156 -173 L97 -164 L64 -120 L25 -109 Q11 -103 17 -93 Q20 -85 31 -90 L52 -95 Q39 -69 54 -66 Q66 -68 77 -86 L104 -97 L160 -102 Z',skin);
+   path('M133 -172 L154 -101 L206 -109 L203 -191 Z',orange);
+  });
+  sparks(portrait?46:232,portrait?162:138);
+ } else {
+  place(portrait?70:228,portrait?224:170,portrait?1.45:1.65,.15,()=>person('#f77742',ink,true));
+  place(portrait?281:620,portrait?298:239,portrait?1.19:1.35,-.08,()=>{
+   handset();screenHand(false);
+   if(!phase) {
+    box(-51,-83,102,108,10,orange);
+    text('⚠',0,-54,29,cream);text('异常提醒',0,-19,19,cream);text('保存截图',0,67,18);
+   } else {
+    box(-51,-83,102,108,10,cobalt);text('官方客服',0,-51,18,cream);text('已附上截图',0,-12,15,cream);
+    box(-45,49,90,37,8,'#d8e6ff');text('联系核查',0,68,17);
+   }
+  });
+  sparks(portrait?324:723,portrait?100:60);
+ }
+ return canvas;
+}
+
+
 for (const topic of guideTopics) {
- const [kind,object,label,copy,props] = topic;
+ const [kind,object,label,copy,description] = topic;
  const button = document.createElement('button');
  button.className = 'guide-item';
  button.type = 'button';
@@ -283,32 +439,37 @@ for (const topic of guideTopics) {
  button.append(icon, name);
  guideItems.append(button);
 
- // Prepare both versions of each object before the first click.
  const artwork = document.createElement('div');
- artwork.className = 'guide-illustration';
- artwork.dataset.kind = kind;
- const cards = props.map(([heading,...lines]) => {
-  const card = document.createElement('div');
-  card.className = 'guide-prop';
-  card.textContent = heading;
-  for (const line of lines) {
-   const row = document.createElement('span');
-   row.textContent = line;
-   if (kind === 'photo') row.className = 'redacted';
-   card.append(row);
+ artwork.className = 'guide-detail-scene';
+ const seed = makeGuideIcon(kind);
+ seed.classList.add('detail-seed');
+ const frame = document.createElement('div');
+ frame.className = 'guide-detail-frame';
+ const heading = document.createElement('h2');
+ heading.textContent = label;
+ frame.append(heading);
+ const drawing = document.createElement('picture');
+ drawing.setAttribute('role','img');
+ drawing.setAttribute('aria-label',description);
+ for (const phase of (kind === 'call' || kind === 'help' ? [0,1] : [0])) {
+  for (const portrait of [false,true]) {
+   const canvas = guideScene(kind,portrait,phase);
+   canvas.className = portrait ? 'detail-tall' : 'detail-wide';
+   canvas.dataset.phase = phase;
+   drawing.append(canvas);
   }
-  return card;
- });
- if (cards.length === 2) artwork.append(cards[0],makeGuideIcon(kind),cards[1]);
- else artwork.append(makeGuideIcon(kind),cards[0]);
+ }
+ frame.append(drawing);
+ frame.style.opacity = '0';
+ artwork.append(frame,seed);
 
  button.addEventListener('click', () => {
   if (state !== 'guide-board') return;
-  guideItem = {button,icon};
+  guideItem = {button,icon,frame,seed};
+  artwork.classList.remove('follow-up');
   button.setAttribute('aria-pressed','true');
   guideArt.replaceChildren(artwork);
   guideWorld.dataset.kind = kind;
-  guideCopy.querySelector('h2').textContent = object + '｜' + label;
   guideCopy.querySelector('p').textContent = copy;
   guideBoard.inert = true;
   guideCopy.hidden = true;
@@ -319,12 +480,16 @@ for (const topic of guideTopics) {
    state = 'guide-detail';
    guideCopy.hidden = false;
    guideBack.focus({preventScroll:true});
+   if (kind === 'call' || kind === 'help') {
+    detailTimer = setTimeout(() => artwork.classList.add('follow-up'), 1750);
+   }
   });
  });
 }
 
 guideBack.addEventListener('click', () => {
  if (state !== 'guide-detail') return;
+ clearTimeout(detailTimer);
  state = 'guide-returning';
  guideCopy.hidden = true;
  playCaseMotion(1,0,reduced ? 350 : 2300,() => {
@@ -419,7 +584,10 @@ function updateGuideProjection(corners) {
  const bottom = THREE.MathUtils.lerp(THREE.MathUtils.lerp(y+icon.height/2,last.y,screenFill),H,crossScreen);
  guidePortal.style.clipPath = 'inset('+[Math.max(0,top),Math.max(0,W-right),Math.max(0,H-bottom),Math.max(0,left)].map(n=>n+'px').join(' ')+')';
  guidePortal.style.opacity = String(smooth((caseJourney-.05)/.29));
- const hero = guideArt.querySelector('.guide-icon canvas');
+ const sceneOpacity = smooth((caseJourney-.27)/.57);
+ guideItem.frame.style.opacity = String(sceneOpacity);
+ guideItem.seed.style.opacity = String(1-sceneOpacity);
+ const hero = guideItem.seed.firstElementChild;
  const artRect = hero.getBoundingClientRect();
  const worldRect = guideWorld.getBoundingClientRect();
  const heroX = (artRect.x+artRect.width/2-worldRect.x)*W/worldRect.width;
