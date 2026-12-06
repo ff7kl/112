@@ -237,7 +237,15 @@ function guideDrawing(kind) {
    line('M205 107 l32 28',navy,15);line('M205 107 l32 28',orange,8);
    ellipse(g,187,88,29,29,orange);ellipse(g,187,88,21,21,paper);
   }else if(kind==='call'){
-   person(78,15,orange);g.save();g.translate(50,62);g.rotate(-.22);rect(0,0,22,43,4,blue);g.restore();
+   person(91,15,orange);
+   ellipse(g,92,91,1.7,2.1,navy,false);
+   // Keep the handset outside the face; the sleeve, forearm and rounded grip form one gesture.
+   shape(g,'M58 138 Q39 133 27 111 L25 96 L42 91 Q48 111 65 118 Z',orange);
+   shape(g,'M26 110 L24 96 L41 91 L48 104 L43 113 Z',paper);
+   g.save();g.translate(21,57);g.rotate(-.10);
+   rect(0,0,25,47,5,navy);rect(4,5,17,37,3,blue);line('M9 9 h7',paper,2.7);
+   g.restore();
+   shape(g,'M26 95 Q20 90 20 83 Q20 76 26 75 Q31 74 33 81 L34 90 Q39 86 43 90 Q47 94 44 99 Q40 105 33 106 Q27 105 26 95 Z','#ffd2ac');
    rect(141,36,107,85,8,paper);rect(141,36,107,17,6,orange);
    shape(g,'M157 73 L194 55 L233 73 Z',orange);line('M160 104 h69 M169 76 v24 M194 76 v24 M219 76 v24',navy,5);
   }else if(kind==='device'){
@@ -290,7 +298,10 @@ function guideScene(kind,portrait,phase=0) {
  function person(shirt,hair,long=false) {
   if(long)path('M-85 88 Q-110 66 -87 13 Q-96 -78 -25 -100 Q74 -128 90 -40 L99 65 Q109 110 64 116 L-57 116 Z',hair);
   path('M-111 222 Q-113 143 -64 107 L-26 84 H31 L72 108 Q121 148 116 222 Z',shirt);
-  path('M-32 96 L3 127 L39 96 L47 111 L5 148 L-44 112 Z',cream);
+  // A short neck sits behind the face and between two separate V collar leaves.
+  path('M-17 67 Q0 75 17 67 L17 109 L3 129 L-17 107 Z',skin);
+  path('M-32 96 L3 127 L-3 141 L-44 112 Z',cream);
+  path('M3 127 L39 96 L47 111 L5 148 L-3 141 Z',cream);
   ellipse(g,-70,17,17,22,skin);ellipse(g,68,17,17,22,skin);
   ellipse(g,0,-3,68,75,skin);
   path('M-68 16 Q-87 -14 -77 -54 Q-63 -91 -38 -91 Q-10 -110 23 -94 Q68 -89 77 -50 L72 11 Q55 2 34 -42 Q20 -4 -6 -9 L-4 -30 Q-27 3 -62 9 Z',hair);
