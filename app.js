@@ -380,21 +380,41 @@ function guideScene(kind,portrait,phase=0) {
    place(26,-11,.68,-.24,()=>screenHand());
   });
  } else if(kind==='call') {
-  const x=portrait?118:258, y=portrait?161:177;
-  box(portrait?16:101,18,portrait?159:231,portrait?225:268,11,'#e9f4ff');
-  line(portrait?'M95 19 v222 M18 116 h153':'M216 20 v264 M104 143 h226',cobalt,9);
-  place(x,y,portrait?1.05:1.33,.10,()=>person(orange,ink));
-  const armX = portrait ? 163 : 351;
-  const armY = portrait ? 324 : 312;
-  place(armX,armY,portrait?.78:1.12,-.16,()=>{
-   path('M-52 39 L-16 15 L21 12 L44 -11 Q51 -17 58 -11 Q64 -6 57 3 L43 24 Q35 38 11 39 L-29 66 Z',skin);
+  const wx=portrait?15:65, wy=portrait?79:88;
+  const ww=portrait?106:139, wh=portrait?139:155;
+  box(wx,wy,ww,wh,14,'#d4eaff');
+  g.save();g.beginPath();g.roundRect(wx+2,wy+2,ww-4,wh-4,12);g.clip();
+  path(`M${wx} ${wy+wh-21} l${ww*.27} -27 l${ww*.28} 29 l${ww*.20} -16 l${ww*.25} 19 v30 H${wx} Z`,'#3979ef');
+  line(`M${wx+ww/2} ${wy} v${wh} M${wx} ${wy+wh*.5} h${ww}`,'#1a56ce',5);
+  g.restore();
+  box(wx-7,wy+wh-8,ww+14,18,5,cream);
+
+  place(portrait?130:346,portrait?225:183,portrait?1.04:1.38,0,()=>{
+   path('M-107 186 Q-104 112 -50 89 L-23 78 H20 Q51 90 92 139 L62 187 Z',orange);
+   path('M-54 92 L-5 140 L29 104 L18 91 L-4 119 L-41 86 Z',cream);
+   path('M-100 152 Q-67 146 -48 170 L-54 184 Q-79 164 -104 168 Z',cream);
+   path('M-25 63 L-29 89 L-5 109 L20 94 L23 69 Z',skin);
+   path('M-56 -42 Q-14 -84 40 -62 Q65 -53 68 -21 Q72 -4 83 9 Q87 20 77 24 Q75 52 46 65 Q20 78 -22 68 Q-57 54 -65 17 Q-80 -11 -56 -42 Z',skin);
+   path('M-62 40 Q-93 16 -85 -24 Q-98 -19 -91 -34 Q-76 -65 -57 -67 Q-41 -92 -12 -91 Q12 -103 39 -88 Q74 -79 77 -42 Q80 -18 69 -6 Q58 -29 47 -39 Q39 -13 17 -9 Q7 -6 10 -22 Q-10 6 -39 10 L-32 27 Q-47 24 -62 40 Z',ink);
+   ellipse(g,-48,35,17,21,skin);
+   line('M-57 33 Q-49 29 -43 36',ink,3);
+   ellipse(g,30,21,6,9,ink,false);ellipse(g,64,10,4,7,ink,false);
+   ellipse(g,25,39,11,6,pink,false);
+   line('M48 43 Q58 48 64 37',ink,4);
   });
-  place(portrait?294:622,portrait?326:253,portrait?1.15:1.36,-.04,()=>{
-   handset();screenHand(false);
+
+  const phoneX=portrait?309:643,phoneY=portrait?282:218,phoneScale=portrait?1.24:1.36;
+  place(phoneX,phoneY,phoneScale,-.045,()=>{
+   handset();
    if(!phase){text('陌生来电',0,-63,19);ellipse(g,0,-12,23,23,orange);text('☎',0,-13,23,cream);text('挂断',0,60,18);}
-   else {text('官方 App',0,-72,20);box(-38,-34,76,70,9,'#dae6ff');path('M-26 -8 L0 -24 L26 -8 Z',orange);line('M-22 22 h44 M-15 -6 v23 M0 -6 v23 M15 -6 v23',cobalt,4);text('核实订单',0,69,16);}
+   else {text('官方 App',0,-70,22);box(-38,-32,76,70,9,'#dae6ff');path('M-26 -6 L0 -22 L26 -6 Z',orange);line('M-22 24 h44 M-15 -4 v23 M0 -4 v23 M15 -4 v23',cobalt,4);text('核实订单',0,70,20);}
   });
-  box(-7,portrait?492:413,width+15,76,19,orange);
+  place(phoneX-79*phoneScale,phoneY+57*phoneScale,portrait?.93:1.30,0,()=>{
+   path('M-105 71 Q-98 38 -64 24 L-26 16 Q-20 -10 -9 -18 Q3 -23 12 -17 Q23 -8 10 0 L1 3 Q24 -2 26 8 Q28 17 14 19 Q27 17 27 28 Q28 38 9 38 Q-3 43 -12 44 Q-67 82 -100 78 Z',skin);
+   line('M0 4 Q6 1 13 2 M1 20 Q8 17 15 19 M0 37 Q5 35 13 36',ink,3.3);
+   path('M-116 71 Q-106 41 -83 28 L-65 24 Q-94 47 -96 77 Z',cream);
+  });
+  box(-7,portrait?474:405,width+15,77,18,orange);
  } else if(kind==='device') {
   path(portrait?'M-20 139 L440 34 L482 473 L-20 563 Z':'M0 189 L900 84 V460 H0 Z','#6997ed');
   const x=portrait?220:464, y=portrait?279:248;
@@ -441,6 +461,7 @@ for (const topic of guideTopics) {
 
  const artwork = document.createElement('div');
  artwork.className = 'guide-detail-scene';
+ artwork.dataset.kind = kind;
  const seed = makeGuideIcon(kind);
  seed.classList.add('detail-seed');
  const frame = document.createElement('div');
