@@ -487,19 +487,185 @@ for (const topic of guideTopics) {
  });
 }
 
+
+const completedGuides = new Set();
+const ending = $('#ending');
+const endingWave = $('#ending-wave');
+const endingText = $('#ending-text');
+const endingCredit = $('#ending-credit');
+const endingQuotes = [
+ ['中华人民共和国公民的人格尊严不受侵犯。','《中华人民共和国宪法》第三十八条（节选）'],
+ ['自然人的个人信息受法律保护，任何组织、个人不得侵害自然人的个人信息权益。','《中华人民共和国个人信息保护法》第二条']
+];
+const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
+
+function paintBoardSnapshot(g) {
+ const board = guideBoard.getBoundingClientRect();
+ const heading = guideBoard.querySelector('h1');
+ const headingRect = heading.getBoundingClientRect();
+ const headingStyle = getComputedStyle(heading);
+ g.textAlign='center';
+ g.textBaseline='middle';
+ g.font=headingStyle.fontWeight+' '+headingStyle.fontSize+' '+headingStyle.fontFamily;
+ g.fillStyle=headingStyle.color;
+ g.fillText(heading.textContent,board.x+board.width/2,headingRect.y+headingRect.height/2);
+ for (const item of guideItems.children) {
+  const tile=item.getBoundingClientRect();
+  const art=item.querySelector('canvas');
+  const artBox=art.getBoundingClientRect();
+  const label=item.lastElementChild;
+  const labelBox=label.getBoundingClientRect();
+  const style=getComputedStyle(item);
+  const labelStyle=getComputedStyle(label);
+  g.save();
+  g.beginPath();
+  g.roundRect(tile.x,tile.y,tile.width,tile.height,parseFloat(style.borderTopLeftRadius));
+  g.fillStyle=style.backgroundColor;g.fill();g.clip();
+  const width=Math.min(artBox.width,artBox.height*art.width/art.height);
+  const height=width*art.height/art.width;
+  g.drawImage(art,artBox.x+(artBox.width-width)/2,artBox.y+(artBox.height-height)/2,width,height);
+  g.fillStyle=labelStyle.backgroundColor;g.fillRect(labelBox.x,labelBox.y,labelBox.width,labelBox.height);
+  g.font=labelStyle.fontWeight+' '+labelStyle.fontSize+' '+labelStyle.fontFamily;
+  g.fillStyle=labelStyle.color;
+  g.fillText(label.textContent,labelBox.x+labelBox.width/2,labelBox.y+labelBox.height/2,labelBox.width);
+  g.strokeStyle=style.borderTopColor;g.lineWidth=parseFloat(style.borderTopWidth)*2;g.stroke();
+  g.restore();
+ }
+}
+
+function dissolveAuditorium() {
+ if (reduced) return Promise.resolve();
+ const scale = Math.min(1,1120/Math.max(W,H));
+ const width = Math.round(W*scale), height = Math.round(H*scale);
+ const snapshot = document.createElement('canvas');
+ snapshot.width=endingWave.width=width;
+ snapshot.height=endingWave.height=height;
+ const source = snapshot.getContext('2d');
+ if (!source) return Promise.resolve();
+ draw();
+ source.drawImage(canvas,0,0,width,height);
+ source.save();source.scale(width/W,height/H);paintBoardSnapshot(source);source.restore();
+ const board = guideBoard.getBoundingClientRect();
+ const center = new THREE.Vector2((board.x+board.width/2)/W,1-(board.y+board.height/2)/H);
+ const aspect = width/height;
+ const radius = Math.hypot(Math.max(center.x,1-center.x)*aspect,Math.max(center.y,1-center.y));
+ let waveRenderer;
+ try {
+  waveRenderer = new THREE.WebGLRenderer({canvas:endingWave,antialias:false,powerPreference:'low-power'});
+ } catch {
+  return Promise.resolve();
+ }
+ waveRenderer.setSize(width,height,false);
+ const texture = new THREE.CanvasTexture(snapshot);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ const material = new THREE.ShaderMaterial({
+  uniforms:{
+   still:{value:texture}, center:{value:center}, ratio:{value:aspect},
+   front:{value:0}, band:{value:radius*.14}, blue:{value:new THREE.Color('#1245ef')}
+  },
+  vertexShader: `
+   varying vec2 vUv;
+   void main() {
+    vUv=uv;
+    gl_Position=vec4(position,1.0);
+   }
+  `,
+  fragmentShader: `
+   varying vec2 vUv;
+   uniform sampler2D still;
+   uniform vec2 center;
+   uniform float ratio,front,band;
+   uniform vec3 blue;
+   void main() {
+    vec2 offset=(vUv-center)*vec2(ratio,1.0);
+    float radius=length(offset);
+    float phase=(front-radius)/band;
+    vec2 direction=offset/max(radius,.0001)/vec2(ratio,1.0);
+    float bend=sin(phase*7.7)*exp(-phase*phase*.92)*.010;
+    float remaining=1.0-smoothstep(-.30,2.45,phase);
+    vec3 auditorium=texture2D(still,clamp(vUv-direction*bend,0.0,1.0)).rgb;
+    gl_FragColor=vec4(mix(blue,auditorium,remaining),1.0);
+    #include <colorspace_fragment>
+   }
+  `
+ });
+ const waveScene = new THREE.Scene();
+ const geometry = new THREE.PlaneGeometry(2,2);
+ const quad=new THREE.Mesh(geometry,material);
+ quad.frustumCulled=false;
+ waveScene.add(quad);
+ const waveCamera=new THREE.Camera();
+ endingWave.hidden=false;
+ const start=performance.now();
+ return new Promise(resolve=>{
+  function frame(now) {
+   const t=Math.min(1,(now-start)/1700);
+   const band=material.uniforms.band.value;
+   material.uniforms.front.value=t*(radius+band*3.55)-band*.85;
+   waveRenderer.render(waveScene,waveCamera);
+   if(t<1) requestAnimationFrame(frame);
+   else {
+    texture.dispose();geometry.dispose();material.dispose();waveRenderer.dispose();
+    resolve();
+   }
+  }
+  frame(start);
+ });
+}
+
+async function typeEndingQuote(index) {
+ state=index===0?'ending-first':'ending-second';
+ const [quote,credit]=endingQuotes[index];
+ const characters=Array.from(quote,char=>{
+  const span=document.createElement('span');
+  span.textContent=char;
+  return span;
+ });
+ endingText.replaceChildren(...characters);
+ endingText.setAttribute('aria-label',quote);
+ for (const char of characters) char.setAttribute('aria-hidden','true');
+ endingCredit.textContent=credit;
+ endingCredit.classList.remove('visible');
+ $('.ending-reading').style.opacity='1';
+ for (const char of characters) {
+  char.classList.add('visible');
+  await pause(reduced?18:79);
+ }
+ endingCredit.classList.add('visible');
+}
+
+async function playEnding() {
+ await pause(reduced?350:700);
+ await dissolveAuditorium();
+ ending.hidden=false;
+ endingWave.hidden=true;
+ await typeEndingQuote(0);
+ await pause(3750);
+ const reading=$('.ending-reading');
+ await reading.animate([{opacity:1},{opacity:0}],{duration:reduced?120:420,fill:'forwards'}).finished;
+ // Replace the copy while hidden, then reveal characters into the same reading area.
+ reading.getAnimations().forEach(animation=>animation.cancel());
+ await typeEndingQuote(1);
+ state='ending-complete';
+}
+
+
 guideBack.addEventListener('click', () => {
  if (state !== 'guide-detail') return;
  clearTimeout(detailTimer);
  state = 'guide-returning';
+ completedGuides.add(guideItem.button);
  guideCopy.hidden = true;
  playCaseMotion(1,0,reduced ? 350 : 2300,() => {
   guidePortal.hidden = true;
-  guideBoard.inert = false;
+  const finished = completedGuides.size === guideTopics.length;
+  guideBoard.inert = finished;
   guideItem.button.setAttribute('aria-pressed','false');
-  guideItem.button.focus({preventScroll:true});
+  if (!finished) guideItem.button.focus({preventScroll:true});
   guideItem = null;
-  state = 'guide-board';
+  state = finished ? 'ending-hold' : 'guide-board';
   draw();
+  if (finished) void playEnding();
  });
 });
 
@@ -778,4 +944,4 @@ function resize(){W=innerWidth;H=$('#frame').clientHeight;mobile=W/H<.85;rendere
 entry.addEventListener('click',()=>{if(state!=='black')return;state='revealing';entry.classList.add('gone');setTimeout(()=>{entry.hidden=true;state='door';hit.disabled=false;hint.textContent='轻点金色门把手';hint.classList.add('visible');hit.focus({preventScroll:true});},reduced?220:820)});
 hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';caseEntry.hidden=false;title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;});
-window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,guideReveal,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
+window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,guideReveal,completedGuides:completedGuides.size,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
