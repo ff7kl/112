@@ -35,18 +35,13 @@ const policeTex=art(500,700,g=>{
 });
 function sprite(tex,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,alphaTest:.05}));m.position.set(x,y,z);root.add(m);return m}
 const police=sprite(policeTex,2.2,3.08,.32,2.03,-8.85);
-const walkingPoses = Array.from({length:12},(_,frame)=>art(500,700,g=>{
- const phase=frame*Math.PI/6, swing=Math.sin(phase), lift=Math.cos(phase);
- for(const side of [-1,1]){
-  const hip=250+side*26, foot=hip+side*swing*43, up=Math.max(0,side*lift)*28;
-  shape(g,`M${hip-20} 451 H${hip+20} L${foot+21} ${652-up} H${foot-22} Z`,'#30365e');
-  shape(g,`M${foot-22} ${646-up} Q${foot-10} ${636-up} ${foot+22} ${649-up} V${674-up} H${foot-32} Q${foot-36} ${657-up} ${foot-22} ${646-up} Z`,'#252638');
- }
- g.drawImage(policeTex.image,156,72,196,395,156,72,196,395);
- const arm=170+swing*17;
- shape(g,`M171 331 Q155 367 169 398 L${arm} 444 L${arm+21} 437 L191 389 L196 335 Z`,'#a8d4f4');
- shape(g,`M${arm} 440 L${arm+21} 435 L${arm+26} 462 Q${arm+11} 478 ${arm+3} 459 Z`,'#ffd6b5');
+const policeFrames = await Promise.all(Array.from({length:8},async (_,i)=>{
+ const texture = await new THREE.TextureLoader().loadAsync('./assets/police/pose-'+(i+1)+'.png');
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
 }));
+const policeFrameGeometry = new THREE.PlaneGeometry(2.34,2.34);
+let policePose = 0;
 function audienceTexture(i){return art(300,420,g=>{const hair=['#544044','#735044','#363b54','#5c444c'][i%4],shirt=['#a6c7ed','#f5ce54','#a4bd8e','#fff0d0'][i%4];shape(g,'M83 226 Q144 206 212 230 L234 355 L63 355 Z',shirt);ellipse(g,150,157,70,74,'#ffd7ba');ellipse(g,216,173,15,21,'#ffd7ba');shape(g,'M80 188 Q46 144 79 104 Q65 83 98 85 Q103 58 126 76 Q150 46 168 73 Q198 56 205 84 Q239 84 230 111 Q260 140 222 184 L208 177 Q197 215 150 216 Q100 211 87 181 Z',hair);if(i%3===1)shape(g,'M82 143 Q48 189 79 241 L121 220 L111 161 Z',hair);if(i%3===2){ellipse(g,210,183,16,21,'#ffd7ba');g.lineWidth=5;shape(g,'M210 156 L238 160 L238 182 L219 181',hair)}shape(g,'M58 293 Q57 270 81 268 L219 268 Q242 269 242 294 L241 411 L59 411 Z',C.red);shape(g,'M73 286 Q151 275 227 287 L226 302 Q149 291 73 301 Z','#f76142',false);g.lineWidth=4;shape(g,'M65 325 L36 326 L34 345 L64 344 M239 325 L269 326 L269 345 L240 344',C.gold);});}
 // Long axis and repeated rows are kept at actual different world depths.
 box(16,.14,22,C.floor,0,-.12,-5);box(16,.14,7,C.cream,0,-.02,3.8);
@@ -766,14 +761,19 @@ function startGuideReveal() {
 
 function updateGuideStage() {
  if (!guideMode) return;
- const walk = THREE.MathUtils.clamp((guideReveal-.08)/.56,0,1);
- const walking = walk > 0 && walk < 1;
- const step = smooth(walk);
- const size = THREE.MathUtils.lerp(1,mobile ? .72 : .94,step);
- police.position.set(THREE.MathUtils.lerp(.32,mobile ? -1.76 : -3.62,step),.604+1.426*size,-8.85);
- police.scale.set((walk === 1 ? -1 : 1)*size,size,1);
- police.rotation.y = walking ? -.43 : 0;
- police.material.map = walking ? walkingPoses[Math.floor(walk*36)%12] : policeTex;
+ const elapsed = guideReveal*3250;
+ const walk = THREE.MathUtils.clamp((elapsed-360)/1750,0,1);
+ const moving = walk>0 && walk<1;
+ const startX=.32, endX=mobile?-1.76:-3.62;
+ // These are all planar drawings. The camera-facing quaternion cancels perspective yaw.
+ police.rotation.set(0,0,0);
+ police.quaternion.copy(camera.quaternion);
+ police.scale.setScalar(1);
+ police.geometry = policeFrameGeometry;
+ policePose = elapsed<180 ? 0 : elapsed<360 ? 1 : moving ? 2+Math.floor((elapsed-360)/125)%4 : elapsed<2350 ? 6 : 7;
+ police.material.map = policeFrames[policePose];
+ const rise=moving ? Math.sin((elapsed-360)/125*Math.PI)*.008 : 0;
+ police.position.set(THREE.MathUtils.lerp(startX,endX,walk),.604+(286/300-.5)*2.34+rise,-8.85);
 
  const growX = smooth((guideReveal-.20)/.49);
  const growY = smooth((guideReveal-.30)/.43);
@@ -789,9 +789,9 @@ function updateGuideStage() {
   part.position.y = THREE.MathUtils.lerp(4.1,(finalTop+finalBottom)/2,growY);
   part.scale.set((width+baseW-5.78)/baseW,(height+baseH-3.02)/baseH,1);
  }
- guideBoard.style.setProperty('--heading-reveal',smooth((guideReveal-.58)/.13));
+ guideBoard.style.setProperty('--heading-reveal',smooth((guideReveal-.73)/.08));
  for (const [i,item] of [...guideItems.children].entries()) {
-  const reveal = smooth((guideReveal-.69-i*.041)/.10);
+  const reveal = smooth((guideReveal-.78-i*.030)/.07);
   item.style.opacity = String(reveal);
   item.style.transform = 'translateY('+((1-reveal)*8)+'px)';
  }
@@ -1019,4 +1019,4 @@ function resize(){W=innerWidth;H=$('#frame').clientHeight;mobile=W/H<.85;rendere
 entry.addEventListener('click',()=>{if(state!=='black')return;state='revealing';entry.classList.add('gone');setTimeout(()=>{entry.hidden=true;state='door';hit.disabled=false;hint.textContent='轻点金色门把手';hint.classList.add('visible');hit.focus({preventScroll:true});},reduced?220:820)});
 hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';caseEntry.hidden=false;title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;});
-window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,guideReveal,completedGuides:completedGuides.size,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
+window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,guideReveal,policePose,policeScale:police.scale.toArray(),completedGuides:completedGuides.size,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
