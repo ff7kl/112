@@ -35,6 +35,18 @@ const policeTex=art(500,700,g=>{
 });
 function sprite(tex,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,alphaTest:.05}));m.position.set(x,y,z);root.add(m);return m}
 const police=sprite(policeTex,2.2,3.08,.32,2.03,-8.85);
+const walkingPoses = Array.from({length:12},(_,frame)=>art(500,700,g=>{
+ const phase=frame*Math.PI/6, swing=Math.sin(phase), lift=Math.cos(phase);
+ for(const side of [-1,1]){
+  const hip=250+side*26, foot=hip+side*swing*43, up=Math.max(0,side*lift)*28;
+  shape(g,`M${hip-20} 451 H${hip+20} L${foot+21} ${652-up} H${foot-22} Z`,'#30365e');
+  shape(g,`M${foot-22} ${646-up} Q${foot-10} ${636-up} ${foot+22} ${649-up} V${674-up} H${foot-32} Q${foot-36} ${657-up} ${foot-22} ${646-up} Z`,'#252638');
+ }
+ g.drawImage(policeTex.image,156,72,196,395,156,72,196,395);
+ const arm=170+swing*17;
+ shape(g,`M171 331 Q155 367 169 398 L${arm} 444 L${arm+21} 437 L191 389 L196 335 Z`,'#a8d4f4');
+ shape(g,`M${arm} 440 L${arm+21} 435 L${arm+26} 462 Q${arm+11} 478 ${arm+3} 459 Z`,'#ffd6b5');
+}));
 function audienceTexture(i){return art(300,420,g=>{const hair=['#544044','#735044','#363b54','#5c444c'][i%4],shirt=['#a6c7ed','#f5ce54','#a4bd8e','#fff0d0'][i%4];shape(g,'M83 226 Q144 206 212 230 L234 355 L63 355 Z',shirt);ellipse(g,150,157,70,74,'#ffd7ba');ellipse(g,216,173,15,21,'#ffd7ba');shape(g,'M80 188 Q46 144 79 104 Q65 83 98 85 Q103 58 126 76 Q150 46 168 73 Q198 56 205 84 Q239 84 230 111 Q260 140 222 184 L208 177 Q197 215 150 216 Q100 211 87 181 Z',hair);if(i%3===1)shape(g,'M82 143 Q48 189 79 241 L121 220 L111 161 Z',hair);if(i%3===2){ellipse(g,210,183,16,21,'#ffd7ba');g.lineWidth=5;shape(g,'M210 156 L238 160 L238 182 L219 181',hair)}shape(g,'M58 293 Q57 270 81 268 L219 268 Q242 269 242 294 L241 411 L59 411 Z',C.red);shape(g,'M73 286 Q151 275 227 287 L226 302 Q149 291 73 301 Z','#f76142',false);g.lineWidth=4;shape(g,'M65 325 L36 326 L34 345 L64 344 M239 325 L269 326 L269 345 L240 344',C.gold);});}
 // Long axis and repeated rows are kept at actual different world depths.
 box(16,.14,22,C.floor,0,-.12,-5);box(16,.14,7,C.cream,0,-.02,3.8);
@@ -51,7 +63,7 @@ for (let row = 0; row < 3; row++) {
   for (const dx of [-.39, .39]) box(.07, .55, .09, '#34354c', x + dx, .25, z + .01);
  }
 }
-function plant(x,z,s=1){box(.6*s,.65*s,.6*s,C.cream,x,.325*s,z);for(let j=0;j<7;j++){const a=j*2.4,yy=(1+j%3*.24)*s;rod(new THREE.Vector3(x,.6*s,z),new THREE.Vector3(x+Math.cos(a)*.5*s,yy+.4*s,z+Math.sin(a)*.22*s),.025*s,'#417632');const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material(j%2?C.green:'#5ba93c'));leaf.scale.set(.31*s,.12*s,.09*s);leaf.rotation.z=a;leaf.position.set(x+Math.cos(a)*.45*s,yy+.4*s,z+Math.sin(a)*.22*s);root.add(leaf)}}plant(-3.35,-9.8,1.3);plant(3.7,-9.8,1.2);plant(-2.8,1.2,1.5);
+function plant(x,z,s=1){box(.6*s,.65*s,.6*s,C.cream,x,.325*s,z);for(let j=0;j<7;j++){const a=j*2.4,yy=(1+j%3*.24)*s;rod(new THREE.Vector3(x,.6*s,z),new THREE.Vector3(x+Math.cos(a)*.5*s,yy+.4*s,z+Math.sin(a)*.22*s),.025*s,'#417632');const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material(j%2?C.green:'#5ba93c'));leaf.scale.set(.31*s,.12*s,.09*s);leaf.rotation.z=a;leaf.position.set(x+Math.cos(a)*.45*s,yy+.4*s,z+Math.sin(a)*.22*s);root.add(leaf)}}plant(-4.76,-9.8,1.3);plant(5.93,-9.8,1.2);plant(-2.8,1.2,1.5);
 // Corridor wall has a true opening. It never covers the room with a flat picture.
 box(7,7,.28,C.cream,-4.85,3.1,0);box(7,7,.28,C.cream,4.85,3.1,0);box(2.7,2.8,.28,C.cream,0,5.7,0);
 for(const x of [-1.48,1.48]){box(.28,4.7,.35,C.orange,x,2.3,.03);box(.055,4.47,.4,C.gold,x+(x<0?.1:-.1),2.22,.05)}box(3.23,.3,.4,C.orange,0,4.6,.03);box(2.7,.07,.5,C.gold,0,.01,.05);
@@ -71,15 +83,6 @@ const casePortal = $('#case-portal');
 const caseWorld = $('#case-world');
 const caseCaption = $('#case-caption');
 const caseNext = $('#case-next');
-const lectureLine = $('#lecture-line');
-const lectureWarning = $('#lecture-warning');
-let warningTimer;
-lectureWarning.addEventListener('animationend', event => {
- if (event.target === lectureWarning) {
-  lectureWarning.hidden = true;
-  if (state === 'guide-intro') playGuideQuestion();
- }
-});
 let caseJourney = 0;
 let caseDirection = 'in';
 let caseStep = 0;
@@ -185,40 +188,96 @@ const guideWorld = $('#guide-world');
 const guideArt = $('#guide-art');
 const guideCopy = $('#guide-copy');
 const guideBack = $('#guide-back');
-const guideIntro = '一张快递照片可能露出收件信息。平时填表、装 App、发照片，也都有可以保护信息的地方。';
 let guideMode = false;
+let guideReveal = 0;
+const screenSizes = lectureScreen.map(part => [part.geometry.parameters.width,part.geometry.parameters.height]);
+
 let guideItem = null;
 const guideTopics = [
- ['form','▤','报名表','填写前看用途','先确认谁在收集、用来做什么。只填报名所需的信息，来历不明的表单先别上传证件。',[['校园活动报名','主办方：校园活动组','用途：活动报名'],['证件','核实来历再上传']]],
- ['permission','▣','手机权限弹窗','权限按需开','先看看权限和当前功能有没有关系。领券却要访问通讯录，可以点「不允许」。用不到的权限，可以到手机设置里关闭。',[['领取优惠券','查看活动'],['访问通讯录？','不允许']]],
- ['photo','▰','快递盒和照片','发图前检查','发图前检查面单、票据、证件、二维码和位置。照片里有别人的信息，也记得遮住。',[['发布预览','姓名','手机号','地址']]],
- ['call','☎','来电手机','通过官方渠道核实','对方能报出个人信息，也可能是冒充客服。遇到退款、赔付等通知，自己打开官方 App 核实。密码和验证码别发给别人。',[['陌生来电','自称快递客服'],['官方 App','退款与售后 · 查看进度']]],
- ['device','∩','旧手机和锁','管好账号与设备','重要账号使用不同密码，有条件就开启两步验证。转让旧手机前，先备份、退出账号，再清除设备数据。',[['账号安全','不同密码','两步验证'],['转让旧手机','备份 → 退出账号','清除设备数据']]],
- ['help','⚙','设置和求助','发现异常及时处理','发现信息被滥用，保留截图和记录，联系平台核查。可按情况撤回同意，或依法申请查阅、更正、删除个人信息。发现异常扣款，及时联系银行或支付平台。',[['保存截图','时间 · 对话 · 交易记录'],['平台客服 / 隐私设置','联系平台核查','撤回同意 · 管理个人信息']]]
+ ['form','报名表','填表看用途','先确认谁在收集、用来做什么。只填报名所需的信息，来历不明的表单先别上传证件。',[['校园活动报名','主办方：校园活动组','用途：活动报名'],['证件','核实来历再上传']]],
+ ['permission','手机权限弹窗','权限按需开','先看看权限和当前功能有没有关系。领券却要访问通讯录，可以点「不允许」。用不到的权限，可以到手机设置里关闭。',[['领取优惠券','查看活动'],['访问通讯录？','不允许']]],
+ ['photo','快递盒和照片','发图先检查','发图前检查面单、票据、证件、二维码和位置。照片里有别人的信息，也记得遮住。',[['发布预览','姓名','手机号','地址']]],
+ ['call','来电手机','去官方核实','对方能报出个人信息，也可能是冒充客服。遇到退款、赔付等通知，自己打开官方 App 核实。密码和验证码别发给别人。',[['陌生来电','自称快递客服'],['官方 App','退款与售后 · 查看进度']]],
+ ['device','旧手机和锁','管好账号设备','重要账号使用不同密码，有条件就开启两步验证。转让旧手机前，先备份、退出账号，再清除设备数据。',[['账号安全','不同密码','两步验证'],['转让旧手机','备份 → 退出账号','清除设备数据']]],
+ ['help','设置和求助','发现异常及时处理','发现信息被滥用，保留截图和记录，联系平台核查。可按情况撤回同意，或依法申请查阅、更正、删除个人信息。发现异常扣款，及时联系银行或支付平台。',[['保存截图','时间 · 对话 · 交易记录'],['平台客服 / 隐私设置','联系平台核查','撤回同意 · 管理个人信息']]]
 ];
 
-function makeGuideIcon(kind, symbol) {
+
+function guideDrawing(kind) {
+ return art(300,160,g=>{
+  const paper='#fff1d2', orange='#ff652d', blue='#2966f3', navy='#10234b';
+  g.lineWidth=5;g.strokeStyle=navy;
+  const rect=(x,y,w,h,r,fill)=>{
+   g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();g.stroke();
+  };
+  const line=(d,color=navy,width=5)=>{
+   g.save();g.strokeStyle=color;g.lineWidth=width;g.stroke(new Path2D(d));g.restore();
+  };
+  const phone=(x,y,fill=paper)=>{
+   rect(x,y,71,117,12,navy);rect(x+6,y+8,59,99,7,fill);line('M'+(x+27)+' '+(y+12)+'h17',navy,4);
+  };
+  const person=(x,y,shirt)=>{
+   g.save();g.translate(x,y);
+   shape(g,'M-40 131 Q-40 98 -17 91 L15 91 Q41 101 44 131 Z',shirt);
+   shape(g,'M-16 96 L0 112 L17 96 L11 129 L-8 129 Z',paper);
+   ellipse(g,0,62,34,36,'#ffd2ac');
+   shape(g,'M-34 72 Q-47 28 -16 24 Q18 8 35 37 L34 62 Q11 61 5 42 Q-5 57 -31 66 Z',navy);
+   ellipse(g,-10,68,3.4,5,navy,false);ellipse(g,12,68,3.4,5,navy,false);
+   ellipse(g,-20,80,6,4,'#f58d8c',false);ellipse(g,22,80,6,4,'#f58d8c',false);
+   line('M-4 82 Q1 88 7 82',navy,3);
+   g.restore();
+  };
+  const rays=()=>line('M241 29 l7 -15 M255 46 l17 -11 M259 62 l20 -2','#ffd34c',6);
+  if(kind==='form'){
+   person(100,13,paper);
+   g.save();g.translate(164,53);g.rotate(.14);rect(0,0,67,87,6,orange);rect(9,14,49,61,3,paper);rect(20,-6,26,12,3,'#ffd34c');line('M18 33 h28 M18 45 h28 M18 57 h20',navy,3);g.restore();rays();
+  }else if(kind==='permission'){
+   shape(g,'M59 142 L88 93 L99 77 Q110 73 114 84 L109 109 L125 137 Z','#ffd2ac');
+   phone(109,17);
+   shape(g,'M173 105 L150 78 Q144 67 153 65 Q159 65 165 74 L181 91 Q184 81 191 88 Q196 83 202 94 Q211 88 217 100 L244 143 H198 Z','#ffd2ac');
+   ellipse(g,144,62,18,18,orange);ellipse(g,144,62,7,7,paper);rays();
+  }else if(kind==='photo'){
+   g.save();g.translate(56,32);g.rotate(-.09);rect(0,0,141,98,8,paper);rect(11,11,119,70,2,'#fff8e3');
+   shape(g,'M14 77 L51 35 L76 60 L94 44 L126 77 Z',blue);ellipse(g,104,29,10,10,orange);g.restore();
+   line('M205 107 l32 28',navy,15);line('M205 107 l32 28',orange,8);
+   ellipse(g,187,88,29,29,orange);ellipse(g,187,88,21,21,paper);
+  }else if(kind==='call'){
+   person(78,15,orange);g.save();g.translate(50,62);g.rotate(-.22);rect(0,0,22,43,4,blue);g.restore();
+   rect(141,36,107,85,8,paper);rect(141,36,107,17,6,orange);
+   shape(g,'M157 73 L194 55 L233 73 Z',orange);line('M160 104 h69 M169 76 v24 M194 76 v24 M219 76 v24',navy,5);
+  }else if(kind==='device'){
+   g.save();g.translate(129,27);g.rotate(.29);phone(0,0,blue);g.restore();
+   shape(g,'M179 28 L202 8 H261 L268 38 L220 51 L191 55 L183 44 L171 49 Q158 48 162 39 Z','#ffd2ac');
+   shape(g,'M71 92 L114 74 L229 79 L208 98 L208 143 L71 143 Z',paper);
+   shape(g,'M71 92 H170 V143 H71 Z','#f7bb66');shape(g,'M170 92 L208 98 L208 143 H170 Z',orange);
+   line('M84 44 l-7 -14 M71 55 l-16 -8','#ffd34c',7);
+  }else{
+   rect(62,28,162,104,9,paper);rect(62,28,162,20,6,orange);
+   for(let x=74;x<=100;x+=12) ellipse(g,x,38,3,3,paper);
+   shape(g,'M99 61 L124 107 H74 Z',orange);line('M99 76 v14 M99 96 v2 M139 70 h58 M139 84 h51 M139 99 h34');
+   shape(g,'M195 97 L231 116 L216 119 L233 135 L224 142 L208 125 L202 137 Z',orange);rays();
+  }
+ }).image;
+}
+
+
+function makeGuideIcon(kind) {
  const icon = document.createElement('span');
  icon.className = 'guide-icon';
  icon.dataset.kind = kind;
- icon.setAttribute('aria-hidden', 'true');
- icon.textContent = symbol;
- if (kind === 'photo') {
-  icon.textContent = '';
-  const existingParcel = $('.parcel').cloneNode(true);
-  icon.append(existingParcel);
- }
+ icon.setAttribute('aria-hidden','true');
+ icon.append(guideDrawing(kind));
  return icon;
 }
 
 for (const topic of guideTopics) {
- const [kind,symbol,object,label,copy,props] = topic;
+ const [kind,object,label,copy,props] = topic;
  const button = document.createElement('button');
  button.className = 'guide-item';
  button.type = 'button';
  button.setAttribute('aria-label', object + '，' + label);
  button.setAttribute('aria-pressed', 'false');
- const icon = makeGuideIcon(kind, symbol);
+ const icon = makeGuideIcon(kind);
  const name = document.createElement('span');
  name.textContent = label;
  button.append(icon, name);
@@ -240,13 +299,11 @@ for (const topic of guideTopics) {
   }
   return card;
  });
- if (cards.length === 2) artwork.append(cards[0],makeGuideIcon(kind,symbol),cards[1]);
- else artwork.append(makeGuideIcon(kind,symbol),cards[0]);
+ if (cards.length === 2) artwork.append(cards[0],makeGuideIcon(kind),cards[1]);
+ else artwork.append(makeGuideIcon(kind),cards[0]);
 
  button.addEventListener('click', () => {
   if (state !== 'guide-board') return;
-  clearTimeout(warningTimer);
-  lectureLine.hidden = true;
   guideItem = {button,icon};
   button.setAttribute('aria-pressed','true');
   guideArt.replaceChildren(artwork);
@@ -282,74 +339,77 @@ guideBack.addEventListener('click', () => {
 });
 
 
-function playGuideQuestion() {
- const card = $('#guide-question');
- const words = card.firstElementChild;
- const pieces = [];
- if (!reduced) {
-  for (let i = 0; i < 21; i++) {
-   const piece = words.cloneNode(true);
-   const row = Math.floor(i / 7);
-   const col = i % 7;
-   piece.style.clipPath = 'inset(' + [row*100/3,(6-col)*100/7,(2-row)*100/3,col*100/7].map(n=>n+'%').join(' ') + ')';
-   piece.style.opacity = '0';
-   card.append(piece);
-   pieces.push({piece,row,col});
+function startGuideReveal() {
+ guideMode = true;
+ guideBoard.hidden = false;
+ guideBoard.inert = true;
+ state = 'guide-reveal';
+ const start = performance.now();
+ const duration = reduced ? 240 : 3250;
+ function tick(now) {
+  guideReveal = Math.min(1,(now-start)/duration);
+  draw();
+  if (guideReveal < 1) requestAnimationFrame(tick);
+  else {
+   guideBoard.inert = false;
+   state = 'guide-board';
   }
  }
- card.hidden = false;
- state = 'guide-question';
- if (!reduced) {
-  words.animate([
-   {transform:'scale(.76)'},
-   {transform:'scale(1.13)'}
-  ],{duration:1000,easing:'ease-out',fill:'both'});
- }
- setTimeout(() => {
-  openGuideBoard();
-  guideBoard.inert = true;
-  const duration = reduced ? 180 : 680;
-  card.animate(reduced ? [{opacity:1},{opacity:0}] : [{backgroundColor:'#ff842e'},{backgroundColor:'#ff842e',offset:.28},{backgroundColor:'transparent'}],{duration});
-  if (!reduced) {
-   words.hidden = true;
-   for (const {piece,row,col} of pieces) {
-    piece.animate([
-     {opacity:1,transform:'translate(0,0) scale(1.13)'},
-     {opacity:1,offset:.60},
-     {opacity:0,transform:'translate('+((col-3)*13)+'vw,'+((row-1)*32 + (col%2)*12 - 6)+'vh) rotate('+((col-3)*14+(row-1)*17)+'deg) scale(1.13)'}
-    ],{duration,easing:'ease-out',fill:'both'});
-   }
-  }
-  setTimeout(() => { card.hidden = true; guideBoard.inert = false; },duration-10);
- },reduced ? 850 : 1000);
+ requestAnimationFrame(tick);
 }
 
-function openGuideBoard() {
- lectureLine.textContent = guideIntro;
- lectureLine.hidden = false;
- guideMode = true;
- for (const screenPart of lectureScreen) screenPart.position.y += .82;
- lectureLine.dataset.side = 'right';
- guideBoard.hidden = false;
- state = 'guide-board';
- draw();
- warningTimer = setTimeout(() => { lectureLine.hidden = true; }, 6200);
+function updateGuideStage() {
+ if (!guideMode) return;
+ const walk = THREE.MathUtils.clamp((guideReveal-.08)/.56,0,1);
+ const walking = walk > 0 && walk < 1;
+ const step = smooth(walk);
+ const size = THREE.MathUtils.lerp(1,mobile ? .72 : .94,step);
+ police.position.set(THREE.MathUtils.lerp(.32,mobile ? -1.76 : -3.62,step),.604+1.426*size,-8.85);
+ police.scale.set((walk === 1 ? -1 : 1)*size,size,1);
+ police.rotation.y = walking ? -.43 : 0;
+ police.material.map = walking ? walkingPoses[Math.floor(walk*36)%12] : policeTex;
+
+ const growX = smooth((guideReveal-.20)/.49);
+ const growY = smooth((guideReveal-.30)/.43);
+ const finalWidth = mobile ? 6.18 : Math.min(9.38,8.35*camera.aspect*.67);
+ const finalLeft = mobile ? -2.75 : 6.16-finalWidth;
+ const finalTop = mobile ? 6.62 : 6.24;
+ const finalBottom = mobile ? 2.74 : 1.46;
+ const width = THREE.MathUtils.lerp(5.78,finalWidth,growX);
+ const height = THREE.MathUtils.lerp(3.02,finalTop-finalBottom,growY);
+ for (const [i,part] of lectureScreen.entries()) {
+  const [baseW,baseH] = screenSizes[i];
+  part.position.x = THREE.MathUtils.lerp(.25,finalLeft+finalWidth/2,growX);
+  part.position.y = THREE.MathUtils.lerp(4.1,(finalTop+finalBottom)/2,growY);
+  part.scale.set((width+baseW-5.78)/baseW,(height+baseH-3.02)/baseH,1);
+ }
+ guideBoard.style.setProperty('--heading-reveal',smooth((guideReveal-.58)/.13));
+ for (const [i,item] of [...guideItems.children].entries()) {
+  const reveal = smooth((guideReveal-.69-i*.041)/.10);
+  item.style.opacity = String(reveal);
+  item.style.transform = 'translateY('+((1-reveal)*8)+'px)';
+ }
 }
 
 function updateGuideProjection(corners) {
  if (!guideMode) return;
  const [first,,last] = corners;
  const width = last.x-first.x;
- const height = Math.max(last.y-first.y, mobile ? 182 : 0);
+ const height = last.y-first.y;
  const topEdge = (first.y+last.y-height)/2;
  Object.assign(guideBoard.style,{
   left:first.x+'px',top:topEdge+'px',width:width+'px',height:height+'px'
  });
  guideBoard.style.opacity = String(1-smooth((caseJourney-.24)/.4));
  if (!guideItem || guidePortal.hidden) return;
- const icon = guideItem.icon.getBoundingClientRect();
- const x = icon.left+icon.width/2;
- const y = icon.top+icon.height/2;
+ const thumbnail = guideItem.icon.firstElementChild.getBoundingClientRect();
+ const x = thumbnail.left+thumbnail.width/2;
+ const y = thumbnail.top+thumbnail.height/2;
+ const imageRatio = 300/160;
+ const icon = {
+  width:Math.min(thumbnail.width,thumbnail.height*imageRatio),
+  height:Math.min(thumbnail.height,thumbnail.width/imageRatio)
+ };
  const reveal = smooth(caseJourney/.84);
  const screenFill = smooth(caseJourney/.72);
  const crossScreen = smooth((caseJourney-.62)/.29);
@@ -359,7 +419,7 @@ function updateGuideProjection(corners) {
  const bottom = THREE.MathUtils.lerp(THREE.MathUtils.lerp(y+icon.height/2,last.y,screenFill),H,crossScreen);
  guidePortal.style.clipPath = 'inset('+[Math.max(0,top),Math.max(0,W-right),Math.max(0,H-bottom),Math.max(0,left)].map(n=>n+'px').join(' ')+')';
  guidePortal.style.opacity = String(smooth((caseJourney-.05)/.29));
- const hero = guideArt.querySelector('.guide-icon');
+ const hero = guideArt.querySelector('.guide-icon canvas');
  const artRect = hero.getBoundingClientRect();
  const worldRect = guideWorld.getBoundingClientRect();
  const heroX = (artRect.x+artRect.width/2-worldRect.x)*W/worldRect.width;
@@ -375,8 +435,10 @@ function updateGuideProjection(corners) {
 
 
 function updateCaseProjection() {
- const corners = [[-2.62,5.61], [3.12,5.61], [3.12,2.59], [-2.62,2.59]]
-  .map(([x,y]) => screen(new THREE.Vector3(x,y+(guideMode ? .82 : 0),-10.73)));
+ const panel = lectureScreen[2];
+ const w=2.87*panel.scale.x, h=1.50*panel.scale.y;
+ const corners = [[-w,h],[w,h],[w,-h],[-w,-h]]
+  .map(([x,y]) => screen(new THREE.Vector3(panel.position.x+x,panel.position.y+y,-10.73)));
  const first = corners[0];
  const last = corners[2];
  const width = last.x - first.x;
@@ -387,7 +449,7 @@ function updateCaseProjection() {
  caseEntry.style.height = height + 'px';
  title.style.opacity = String(smooth((progress - .24) / .13) * (1 - smooth(caseJourney / .44)));
  updateGuideProjection(corners);
- if (guideMode) title.style.opacity = 0;
+ if (guideMode) title.style.opacity = String(1-smooth(guideReveal/.22));
  if (casePortal.hidden) return;
 
  const fill = smooth((caseJourney - .73) / .25);
@@ -446,9 +508,6 @@ caseEntry.addEventListener('click', () => {
  caseStep = 0;
  showCaseStep();
  caseEntry.hidden = true;
- clearTimeout(warningTimer);
- lectureWarning.hidden = true;
- lectureLine.hidden = true;
  casePortal.hidden = false;
  draw();
  playCaseMotion(0, 1, reduced ? 350 : 3650, () => {
@@ -497,15 +556,10 @@ caseNext.addEventListener('click', () => {
   caseWorld.classList.remove('returning');
   casePortal.hidden = true;
   caseEntry.hidden = true;
-  lectureLine.dataset.side = 'left';
-  lectureLine.hidden = false;
-  draw();
-  warningTimer = setTimeout(() => {
-   lectureLine.hidden = true;
-   lectureWarning.hidden = false;
-  }, 2900);
-  state = 'guide-intro';
+  state = 'guide-settling';
   caseBusy = false;
+  draw();
+  setTimeout(startGuideReveal,reduced ? 80 : 450);
 
  }), reduced ? 100 : 380);
 });
@@ -527,38 +581,28 @@ function draw(ms=0){const p=progress,travel=smooth((p-.2)/.8);door.rotation.y = 
  if (caseJourney > 0) {
   const side = Math.sin(Math.PI * caseJourney) * (mobile ? .64 : 1.2);
   camera.position.x = .25 - side;
-  camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8, guideItem ? 4.94 : 4.12, smooth(caseJourney / .58));
+  camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8, guideItem ? lectureScreen[2].position.y : 4.12, smooth(caseJourney / .58));
   camera.position.z = THREE.MathUtils.lerp(endZ, -9.94, caseJourney);
+  let targetX = .25 - side * .16;
   if (guideItem) {
-   const buttons = [...guideItems.children];
-   const index = buttons.indexOf(guideItem.button);
+   const index = [...guideItems.children].indexOf(guideItem.button);
    const columns = mobile ? 2 : 3;
-   const centerOffset = (index % columns + .5) / columns - .5;
-   const rowOffset = (Math.floor(index / columns) + .5) / (6 / columns) - .5;
-   const aim = Math.sin(Math.PI * caseJourney);
-   camera.position.x += centerOffset * (mobile ? 1.5 : 2.6) * aim;
-   camera.position.y -= rowOffset * .65 * aim;
+   const dx = (index % columns + .5) / columns - .5;
+   const dy = (Math.floor(index / columns) + .5) / (6 / columns) - .5;
+   const panel = lectureScreen[2];
+   const aim = smooth(caseJourney / .82);
+   targetX = THREE.MathUtils.lerp(.25,panel.position.x + dx*5.78*panel.scale.x,aim);
+   camera.position.x = targetX - side*.45;
+   camera.position.y = THREE.MathUtils.lerp(mobile ? 2.9 : 2.8,panel.position.y - dy*2.75*panel.scale.y,aim);
   }
-  camera.lookAt(.25 - side * .16, camera.position.y, focusZ);
+  camera.lookAt(targetX, camera.position.y, focusZ);
  }
+ updateGuideStage();
  camera.updateProjectionMatrix();
  camera.updateMatrixWorld();
  renderer.render(scene, camera);
  updateCaseProjection();
- if (!lectureLine.hidden) {
-  const leftSide = lectureLine.dataset.side === 'left';
-  const mouth = screen(new THREE.Vector3(police.position.x, 2.49, police.position.z));
-  const edge = screen(new THREE.Vector3(police.position.x + (leftSide ? -.48 : .48), 2.49, police.position.z));
-  const pageGutter = 8;
-  const bubbleEdge = edge.x + (leftSide ? -10 : 10);
-  const available = leftSide ? bubbleEdge - pageGutter : W - pageGutter - bubbleEdge;
-  lectureLine.style.width = Math.min(available, leftSide ? 300 : 370) + 'px';
-  lectureLine.style.left = bubbleEdge + 'px';
-  const minTop = guideMode ? guideBoard.offsetTop + guideBoard.offsetHeight + 8 : pageGutter;
-  const top = THREE.MathUtils.clamp(mouth.y - lectureLine.offsetHeight / 2, minTop, H - lectureLine.offsetHeight - pageGutter);
-  lectureLine.style.top = top + 'px';
-  lectureLine.style.setProperty('--tail-y', THREE.MathUtils.clamp(mouth.y - top, 12, lectureLine.offsetHeight - 12) + 'px');
- }
+
  const k=screen(door.localToWorld(new THREE.Vector3(-2.1,1.75,.3)));hit.style.left=k.x+'px';hit.style.top=k.y+'px';
  const a=screen(new THREE.Vector3(-2.35,4.65,-10.72)),b=screen(new THREE.Vector3(2.85,4.65,-10.72)),center=screen(new THREE.Vector3(.25,4.65,-10.72));title.style.left=center.x+'px';title.style.top=center.y+'px';title.style.fontSize=Math.max(1,Math.abs(b.x-a.x)/6.7)+'px';title.style.visibility=p>.24?'visible':'hidden';const portal=$('#title-portal');if(camera.position.z>.2){const pts=[[-1.33,4.43],[1.33,4.43],[1.33,.04],[-1.33,.04]].map(([x,y])=>screen(new THREE.Vector3(x,y,.2)));portal.style.clipPath='polygon('+pts.map(q=>q.x+'px '+q.y+'px').join(',')+')';}else portal.style.clipPath='none';const verts=[[-2.64,4.43], [0,4.43],[0,0],[-2.64,0]].map(([x,y])=>door.localToWorld(new THREE.Vector3(x,y,.09)).applyMatrix4(camera.matrixWorldInverse));let clipped=[];for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length],ai=a.z<-.07,bi=b.z<-.07;if(ai)clipped.push(a);if(ai!==bi)clipped.push(a.clone().lerp(b,(-.07-a.z)/(b.z-a.z)));}const coords=clipped.map(v=>{const q=v.clone().applyMatrix4(camera.projectionMatrix);return [(q.x+1)*W/2,(1-q.y)*H/2]});$('#door-clip-path').setAttribute('d',`M0 0H${W}V${H}H0Z`+(coords.length?'M'+coords.map(q=>q.join(' ')).join('L')+'Z':''));
 }
@@ -566,4 +610,4 @@ function resize(){W=innerWidth;H=$('#frame').clientHeight;mobile=W/H<.85;rendere
 entry.addEventListener('click',()=>{if(state!=='black')return;state='revealing';entry.classList.add('gone');setTimeout(()=>{entry.hidden=true;state='door';hit.disabled=false;hint.textContent='轻点金色门把手';hint.classList.add('visible');hit.focus({preventScroll:true});},reduced?220:820)});
 hit.addEventListener('click',()=>{if(state!=='door')return;state='entering';opens++;hit.disabled=true;hit.hidden=true;hint.classList.remove('visible');started=performance.now();let duration=reduced?1800:6800;function tick(now){progress=Math.min(1,(now-started)/duration);draw(now);if(progress<1)raf=requestAnimationFrame(tick);else{state='hall';caseEntry.hidden=false;title.setAttribute('role','heading');title.setAttribute('aria-level','1');}}raf=requestAnimationFrame(tick)});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#error').hidden=false;});
-window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
+window.READY=true;window.h5Debug=()=>({state,opens,progress,caseJourney,caseStep,guideReveal,mobile,handle:hit.getBoundingClientRect().toJSON(),title:title.getBoundingClientRect().toJSON(),police:screen(police.position),camera:camera.position.toArray(),drawCalls:renderer.info.render.calls});window.render=ms=>{progress=THREE.MathUtils.clamp(ms/6800,0,1);draw(ms)};
