@@ -341,13 +341,18 @@ function guideScene(kind,portrait,phase=0) {
    text('主办方',-62,-58,24,ink,'left');box(-63,-38,124,23,5,'#fffaf0');
    text('用途',-62,14,24,ink,'left');box(-63,35,124,23,5,'#fffaf0');
   });
-  const x=portrait?297:579,y=portrait?287:245;
-  place(x,y,portrait?.76:1.07,0,()=>path('M98 88 L58 46 Q36 28 -29 6 Q-46 1 -49 -8 Q-47 -19 -29 -17 L32 1 Q52 1 71 24 L118 71 Z',skin));
-  place(cx-(portrait?81:102),portrait?369:377,portrait?.80:1.05,0,()=>path('M-86 46 Q-56 9 -22 10 Q-8 -14 11 -17 Q30 -19 33 -9 Q30 -1 14 7 H47 Q66 8 63 18 Q60 29 45 31 L24 34 Q-8 41 -24 37 L-84 80 Z',skin));
+  place(portrait?282:546,portrait?267:224,portrait?.77:1.07,0,()=>{
+   path('M83 69 Q99 51 117 60 Q133 71 125 94 Q119 111 101 115 L83 100 Z','#2450c9');
+   path('M102 106 Q79 118 54 100 Q33 84 26 64 Q15 63 12 55 Q4 53 5 44 Q-1 40 5 33 L15 26 H7 Q0 26 0 18 Q0 11 8 11 H29 Q44 11 51 28 L57 41 Q75 60 92 69 Q103 80 102 106 Z',skin);
+  });
   sparks(cx+(portrait?20:110),portrait?127:82);
   const deskY = portrait ? 435 : 417;
   box(-7,deskY,width+13,88,24,orange);
   line('M0 '+(deskY+31)+' H'+width,'#b9432d',4);
+  place(portrait?128:315,portrait?383:382,portrait?.83:1.10,0,()=>{
+   path('M-102 -35 Q-77 -6 -53 -2 Q-28 2 0 -6 L9 31 Q-38 44 -74 26 Q-94 16 -109 1 Z',cream);
+   path('M0 -6 Q15 -11 23 -23 Q31 -33 42 -30 Q51 -27 46 -19 L35 -9 Q49 -10 60 -5 Q69 -2 67 5 Q67 8 64 10 Q73 13 69 21 Q67 25 60 26 Q63 32 53 36 Q28 46 9 31 Q1 26 -1 17 Q-3 5 0 -6 Z',skin);
+  });
   if (!portrait) {
    place(57,deskY-14,1,0,()=>{
     line('M-7 -7 l-11 -35','#ffd34c',10);
@@ -420,12 +425,19 @@ function guideScene(kind,portrait,phase=0) {
   const x=portrait?220:464, y=portrait?279:248;
   place(x,y,portrait?1.03:1.38,-.14,()=>{
    path('M-121 63 L-47 9 L134 12 L89 65 Z','#ffd197');
-   place(1,-48,.79,.29,()=>{handset();text('欢迎使用',0,-49,18);text('初始设置',0,-18,16);});
+   place(1,-48,.79,.29,()=>{
+    // Fingers sit behind the handset. Only their rounded tips break the outline.
+    path('M76 12 Q91 9 97 19 Q101 31 88 35 Q99 40 96 50 Q93 62 77 59 Z',skin);
+    handset();
+    text('欢迎使用',0,-49,18);
+    text('初始设置',0,-18,16);
+    path('M154 -125 L259 -181 L283 -120 L179 -60 Z',orange);
+    path('M139 -117 Q151 -128 164 -126 Q184 -106 189 -77 Q185 -62 173 -56 L153 -64 Z',cream);
+    path('M153 -116 Q167 -116 176 -82 Q180 -67 169 -61 Q156 -59 143 -42 Q126 -23 102 -17 Q91 -13 82 -5 Q70 6 64 -3 Q59 -13 69 -19 L80 -27 Q80 -47 102 -72 Q121 -100 153 -116 Z',skin);
+   });
    path('M-121 63 L89 65 L95 153 L-120 151 Z',orange);
    path('M89 65 L134 12 L136 106 L95 153 Z','#dd572e');
    box(-88,92,127,39,6,cream);text('转让盒',-25,113,22);
-   path('M156 -173 L97 -164 L64 -120 L25 -109 Q11 -103 17 -93 Q20 -85 31 -90 L52 -95 Q39 -69 54 -66 Q66 -68 77 -86 L104 -97 L160 -102 Z',skin);
-   path('M133 -172 L154 -101 L206 -109 L203 -191 Z',orange);
   });
   sparks(portrait?46:232,portrait?162:138);
  } else {
